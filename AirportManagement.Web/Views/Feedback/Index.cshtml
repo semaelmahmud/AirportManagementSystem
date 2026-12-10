@@ -1,0 +1,57 @@
+@model CreateFeedbackRequest
+@{
+    ViewData["Title"] = "Öneri & Şikayet";
+    var created = ViewData["Created"] as FeedbackDto;
+    var tracked = ViewData["Tracked"] as FeedbackDto;
+    string TypeText(FeedbackType t) => t switch { FeedbackType.Complaint => "Şikayet", FeedbackType.Thanks => "Teşekkür", FeedbackType.Question => "Soru", _ => "Öneri" };
+    string StatusText(FeedbackStatus s) => s switch { FeedbackStatus.InProgress => "İnceleniyor", FeedbackStatus.Resolved => "Çözüldü", FeedbackStatus.Closed => "Kapatıldı", _ => "Alındı" };
+}
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Öneri & Şikayet</div>
+  <h1>Öneri & Şikayet</h1><p>Görüşleriniz bizim için değerli. Başvurunuza bir takip numarası verilir; yanıtımızı bu sayfadan izleyebilirsiniz.</p></div></header>
+<section class="wrap" style="padding:0 0 80px"><div class="seat-layout">
+  <form class="box" method="post" asp-action="Index">
+    @Html.AntiForgeryToken()
+    @if (created is not null)
+    {
+      <div class="note ok-note"><i class="bi bi-check2-circle"></i><span>Başvurunuz alındı. Takip numaranız: <b class="pnr notr">@created.ReferenceNumber</b> — e-posta adresinizle birlikte durumunu sağdaki alandan sorgulayabilirsiniz.</span></div>
+    }
+    @if (ViewData["Error"] is string err) { <div class="alert"><i class="bi bi-exclamation-triangle"></i><span>@err</span></div> }
+    <h3>Yeni başvuru</h3>
+    <div class="paym fb-types">
+      @foreach (var t in new[] { (FeedbackType.Suggestion, "bi-lightbulb"), (FeedbackType.Complaint, "bi-exclamation-octagon"), (FeedbackType.Thanks, "bi-heart"), (FeedbackType.Question, "bi-question-circle") })
+      {
+        <label><input type="radio" name="Type" value="@t.Item1" checked="@(Model.Type == t.Item1)" /><span><i class="bi @t.Item2"></i>@TypeText(t.Item1)</span></label>
+      }
+    </div>
+    <label class="lbl" asp-for="Subject">Konu</label><input class="inp" asp-for="Subject" maxlength="150" required />
+    <label class="lbl" asp-for="Message">Mesajınız</label><textarea class="inp" asp-for="Message" rows="6" maxlength="4000" required></textarea>
+    <div class="row2"><div><label class="lbl" asp-for="Name">Ad soyad</label><input class="inp" asp-for="Name" required /></div>
+      <div><label class="lbl" asp-for="Email">E-posta</label><input class="inp" asp-for="Email" type="email" required /></div></div>
+    <div class="row2"><div><label class="lbl" asp-for="Phone">Telefon <small>(isteğe bağlı)</small></label><input class="inp" asp-for="Phone" /></div>
+      <div><label class="lbl" asp-for="PnrCode">PNR <small>(varsa)</small></label><input class="inp" asp-for="PnrCode" maxlength="6" style="text-transform:uppercase" /></div></div>
+    <label class="chk"><input type="checkbox" name="AcceptPrivacyPolicy" value="true" required /> <span>Kişisel verilerimin yalnızca bu başvuru için işlenmesine onay veriyorum (KVKK). <b style="color:var(--gold)">*</b></span></label>
+    <button class="btn btn-p wide" type="submit"><i class="bi bi-send"></i>Gönder</button>
+  </form>
+  <aside class="box sticky-sum">
+    <h3>Başvuru durumu</h3>
+    <form method="get" asp-action="Index">
+      <label class="lbl" for="reference">Takip numarası</label><input class="inp" id="reference" name="reference" placeholder="OS-2026-12345" value="@Context.Request.Query["reference"]" style="text-transform:uppercase" required />
+      <label class="lbl" for="trackEmail">E-posta</label><input class="inp" id="trackEmail" name="email" type="email" value="@Context.Request.Query["email"]" required />
+      <button class="btn btn-o wide" type="submit"><i class="bi bi-search"></i>Sorgula</button>
+    </form>
+    @if (ViewData["TrackError"] is string te) { <div class="alert" style="margin-top:14px"><i class="bi bi-exclamation-triangle"></i><span>@te</span></div> }
+    @if (tracked is not null)
+    {
+      <div class="fb-track">
+        <div class="ph"><b class="pnr notr">@tracked.ReferenceNumber</b><span class="st st-@(tracked.Status == FeedbackStatus.Resolved ? "Arrived" : tracked.Status == FeedbackStatus.InProgress ? "Boarding" : "Scheduled")">@StatusText(tracked.Status)</span></div>
+        <p><b>@TypeText(tracked.Type) · @tracked.Subject</b></p>
+        <p class="muted">@tracked.Message</p>
+        @if (tracked.Response is not null)
+        {
+          <div class="fb-answer"><small class="muted">Yanıtımız · <span data-dt="@tracked.RespondedAt?.ToString("s")" data-fmt="dm"></span></small><p>@tracked.Response</p></div>
+        }
+        else { <p class="muted" style="font-size:.85rem">Başvurunuz inceleniyor; en kısa sürede yanıtlanacak.</p> }
+      </div>
+    }
+  </aside>
+</div></section>

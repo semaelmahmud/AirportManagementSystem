@@ -1,0 +1,88 @@
+<dx:ThemedWindow x:Class="AirportManagement.Desktop.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+        xmlns:dxa="http://schemas.devexpress.com/winfx/2008/xaml/accordion"
+        xmlns:vm="clr-namespace:AirportManagement.Desktop.ViewModels"
+        xmlns:v="clr-namespace:AirportManagement.Desktop.Views"
+        Title="Airport Management · Personel" Width="1440" Height="880" MinWidth="1100" MinHeight="680"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized" Background="{StaticResource Bg}">
+    <dx:ThemedWindow.Resources>
+        <!-- Hangi ViewModel hangi ekranla gösterilir (MVVM: View ↔ ViewModel eşlemesi) -->
+        <DataTemplate DataType="{x:Type vm:GridModuleViewModel}"><v:GridModuleView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CheckInDeskViewModel}"><v:CheckInDeskView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><v:ReportsView /></DataTemplate>
+    </dx:ThemedWindow.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="270" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+
+        <!-- SOL MENÜ -->
+        <Border Background="{StaticResource SideGradient}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,18,18,14">
+                    <Border Width="40" Height="40" CornerRadius="12" Background="{StaticResource BrandGradient}">
+                        <TextBlock Text="✈" FontSize="19" Foreground="{StaticResource Gold}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Airport Management" Foreground="White" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Text="PERSONEL" Foreground="{StaticResource Gold}" FontSize="10" FontWeight="Bold" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Border DockPanel.Dock="Bottom" Margin="14" Padding="12" CornerRadius="14" Background="#1A1630" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                    <DockPanel>
+                        <Border Width="38" Height="38" CornerRadius="19" Background="{StaticResource BrandGradient}">
+                            <TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Margin="0" Padding="9,5" ToolTip="Oturumu kapat" Command="{Binding LogoutCommand}">
+                            <TextBlock Text="⏻" />
+                        </Button>
+                        <StackPanel Margin="10,0,6,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding UserName}" Foreground="White" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding UserRoles}" Foreground="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <dxa:AccordionControl ItemsSource="{Binding Groups}" ChildrenPath="Items" DisplayMemberPath="Display"
+                                      SelectedItem="{Binding SelectedItem, Mode=TwoWay}" SelectionUnit="SubItem"
+                                      AutoExpandAllItems="True" Background="Transparent" BorderThickness="0" Margin="6,0" />
+            </DockPanel>
+        </Border>
+
+        <!-- SAĞ: ÜST ÇUBUK + İÇERİK -->
+        <DockPanel Grid.Column="1">
+            <Border DockPanel.Dock="Top" Padding="26,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <TextBlock Text="{Binding Clock}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                        <Button Style="{StaticResource GhostButton}" Command="{Binding RefreshCommand}" ToolTip="Yenile (F5)"><TextBlock Text="⟳  Yenile" /></Button>
+                        <Button Style="{StaticResource GhostButton}" Command="{Binding OpenNotificationsCommand}" Margin="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🔔" />
+                                <Border Background="{StaticResource Gold}" CornerRadius="9" Padding="6,0" Margin="6,0,0,0"
+                                        Visibility="{Binding HasUnread, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding Unread}" Foreground="#111" FontWeight="Bold" FontSize="11" />
+                                </Border>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Text="{Binding CurrentTitle}" Style="{StaticResource H1}" FontSize="22" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+
+            <!-- Yeni bildirim uyarısı -->
+            <Border DockPanel.Dock="Bottom" Margin="26,0,26,16" Padding="14,10" CornerRadius="12" Background="#2A2410" BorderBrush="{StaticResource Gold}" BorderThickness="1"
+                    Visibility="{Binding Toast, Converter={StaticResource NullToCollapsed}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Margin="0" Padding="8,3" Click="OnCloseToast"><TextBlock Text="✕" /></Button>
+                    <TextBlock Text="{Binding Toast}" Foreground="{StaticResource Gold}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+
+            <ContentControl Content="{Binding CurrentContent}" Margin="26,18,26,18" Focusable="False" />
+        </DockPanel>
+    </Grid>
+</dx:ThemedWindow>

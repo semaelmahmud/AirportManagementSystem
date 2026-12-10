@@ -1,0 +1,63 @@
+@model FlightSearchViewModel
+@{
+    ViewData["Title"] = "Uçuş Sonuçları";
+    var cabinName = Model.Cabin switch { SeatClass.First => "First", SeatClass.Business => "Business", _ => "Ekonomi" };
+    var km = Model.Results.FirstOrDefault()?.DistanceKm;
+}
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Uçuşlar</div><h1>Uçuş Sonuçları</h1>
+  <p>Size en uygun uçuşu seçin, koltuğunuzu belirleyin ve rezervasyonunuzu tamamlayın.</p>
+  <div class="route"><span><i class="bi bi-airplane"></i> <b>@Model.FromLabel</b> → <b>@Model.ToLabel</b></span>
+    <span><i class="bi bi-calendar3"></i> <span data-dt="@Model.Date.ToString("yyyy-MM-dd")T00:00:00" data-fmt="d"></span></span>
+    <span><i class="bi bi-person"></i> 1 Yetişkin · @cabinName</span>
+    @if (km is { } k) { <span><i class="bi bi-rulers"></i> <span data-num="@k.ToString(CultureInfo.InvariantCulture)"></span> km</span> }</div></div></header>
+
+<section class="wrap" style="margin-top:-36px;position:relative;z-index:4"><partial name="_SearchForm" model="Model" /></section>
+
+<section class="wrap" style="padding:28px 0 80px"><div class="fl-layout" style="margin-top:0">
+  <aside class="filters"><h3>Filtreler</h3>
+    <div class="fgroup"><b>Kalkış saati</b><label class="chk"><input type="checkbox" class="ft" value="m" checked> Sabah (06–12)</label><label class="chk"><input type="checkbox" class="ft" value="a" checked> Öğleden sonra (12–18)</label><label class="chk"><input type="checkbox" class="ft" value="e" checked> Akşam (18–24)</label></div>
+    <div class="fgroup"><b>Havayolu</b>@foreach (var al in Model.Results.SelectMany(r => r.Segments).Select(s => s.Airline).Distinct().OrderBy(a => a)) { <label class="chk notr"><input type="checkbox" class="fa" value="@al" checked> @al</label> }</div>
+    <div class="fgroup"><b>En yüksek fiyat: <span id="pv"></span></b><input type="range" id="pr" min="0" max="100" value="100"></div>
+    <div class="fgroup"><b>Aktarma</b><label class="chk"><input type="checkbox" id="direct"> Sadece direkt uçuşlar</label></div>
+  </aside>
+  <div class="res">
+    <div class="rtop"><span id="rCount">—</span><div class="seg" id="sortSeg"><button class="on" data-s="price">En ucuz</button><button data-s="time">En erken</button><button data-s="dur">En kısa</button></div></div>
+    @if (Model.Error is not null)
+    {
+      <div class="alert"><i class="bi bi-exclamation-triangle"></i><span>@Model.Error</span></div>
+    }
+    <div id="results" class="res">
+    @{ var minPrice = Model.Results.Count > 0 ? Model.Results.Min(r => r.TotalPrice) : 0; var minDur = Model.Results.Count > 0 ? Model.Results.Min(r => r.TotalMinutes) : 0; }
+    @foreach (var it in Model.Results)
+    {
+        var price = Math.Round(it.TotalPrice * Model.Multiplier, 2);
+        var first = it.Segments[0]; var last = it.Segments[^1];
+        var arrDay = (last.ScheduledArrival.Date - first.ScheduledDeparture.Date).Days;
+        <article class="fcard" data-price="@price.ToString(CultureInfo.InvariantCulture)" data-dep="@(first.ScheduledDeparture.Hour * 60 + first.ScheduledDeparture.Minute)"
+                 data-dur="@it.TotalMinutes" data-stops="@it.Stops" data-airlines="@string.Join("|", it.Segments.Select(s => s.Airline).Distinct())">
+          <div>
+            <div class="al"><i>@first.Airline[0]</i>@string.Join(" + ", it.Segments.Select(s => s.FlightNumber)) · @first.Airline
+              @if (it.TotalPrice == minPrice) { <span class="badge">En ucuz</span> } else if (it.TotalMinutes == minDur) { <span class="badge">En hızlı</span> }
+              <span class="seats-left">@it.AvailableSeats koltuk</span></div>
+            <div class="leg">
+              <div><div class="t" data-dt="@first.ScheduledDeparture.ToString("s")" data-fmt="hm"></div><div class="c">@first.DepartureCity (@first.DepartureAirportCode)</div></div>
+              <div class="path"><span data-min="@it.TotalMinutes"></span><div class="ln"><i class="bi bi-airplane-fill"></i></div>
+                @if (it.Stops == 0) { <span>Direkt</span> } else { <span>1 aktarma · İstanbul · <span data-min="@it.LayoverMinutes"></span></span> }</div>
+              <div style="text-align:end"><div class="t"><span data-dt="@last.ScheduledArrival.ToString("s")" data-fmt="hm"></span>@if (arrDay > 0) { <sup class="dplus">+@arrDay</sup> }</div><div class="c">@last.ArrivalCity (@last.ArrivalAirportCode)</div></div>
+            </div>
+            @if (it.Stops > 0)
+            {
+              <div class="segs">@foreach (var s in it.Segments) { <span><b>@s.FlightNumber</b> @s.DepartureAirportCode → @s.ArrivalAirportCode · <span data-dt="@s.ScheduledDeparture.ToString("s")" data-fmt="hm"></span>–<span data-dt="@s.ScheduledArrival.ToString("s")" data-fmt="hm"></span></span> }</div>
+            }
+          </div>
+          <div class="price"><div><small>Kişi başı</small><b data-try="@price.ToString(CultureInfo.InvariantCulture)"></b></div>
+            <a class="btn btn-p" asp-controller="Booking" asp-action="Seats" asp-route-flights="@string.Join(",", it.Segments.Select(s => s.Id))" asp-route-cabin="@Model.Cabin">Seç <i class="bi bi-arrow-right"></i></a></div>
+        </article>
+    }
+    </div>
+    <div class="empty" id="noMatch" style="min-height:200px" @(Model.Results.Count == 0 ? "" : "hidden")><div><i class="bi bi-funnel"></i>
+      @if (Model.Results.Count == 0 && Model.Error is null) { <h3 style="margin:10px 0 4px">Bu tarihte uçuş bulunamadı</h3><p style="margin:0">Başka bir tarih deneyin; tarifemiz 14 gün ileriyi kapsar.</p> }
+      else { <h3 style="margin:10px 0 4px">Bu filtrelere uygun uçuş yok</h3><p style="margin:0">Filtreleri gevşetmeyi deneyin.</p> }</div></div>
+    <span class="demo" style="justify-self:start">Fiyatlar kişi başıdır; vergi ve harçlar dahildir.</span>
+  </div>
+</div></section>

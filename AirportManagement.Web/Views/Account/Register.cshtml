@@ -1,0 +1,27 @@
+@model RegisterPassengerRequest
+@{ ViewData["Title"] = "Kayıt Ol"; }
+<section class="auth-page"><div class="auth-card box wide-card">
+  <div class="auth-head"><span class="mark"><i class="bi bi-person-plus"></i></span><h1>Yolcu hesabı oluşturun</h1>
+    <p class="lead">Bilet almak, rezervasyonlarınızı görmek ve verilerinizi indirmek için.</p></div>
+  @if (ViewData["Error"] is string err) { <div class="alert"><i class="bi bi-exclamation-octagon"></i><span>@err</span></div> }
+  <form method="post" asp-action="Register">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+    <div class="row2"><div><label class="lbl" asp-for="FirstName">Ad</label><input class="inp" asp-for="FirstName" autocomplete="given-name" required /></div>
+      <div><label class="lbl" asp-for="LastName">Soyad</label><input class="inp" asp-for="LastName" autocomplete="family-name" required /></div></div>
+    <label class="lbl" asp-for="Email">E-posta</label><input class="inp" asp-for="Email" type="email" autocomplete="email" required />
+    <div class="row2"><div><label class="lbl" asp-for="PhoneNumber">Telefon <small>(isteğe bağlı)</small></label><input class="inp" asp-for="PhoneNumber" placeholder="+90 5xx xxx xx xx" autocomplete="tel" /></div>
+      <div><label class="lbl" asp-for="DateOfBirth">Doğum tarihi</label><input class="inp" asp-for="DateOfBirth" type="date" value="@Model.DateOfBirth.ToString("yyyy-MM-dd")" required /></div></div>
+    <div class="row2"><div><label class="lbl" asp-for="Nationality">Uyruk</label><input class="inp" asp-for="Nationality" required /></div>
+      <div><label class="lbl" asp-for="PassportNumber">Pasaport no</label><input class="inp" asp-for="PassportNumber" maxlength="12" style="text-transform:uppercase" required /></div></div>
+    <label class="lbl" asp-for="PassportExpiryDate">Pasaport geçerlilik tarihi</label><input class="inp" asp-for="PassportExpiryDate" type="date" value="@Model.PassportExpiryDate.ToString("yyyy-MM-dd")" required />
+    <label class="lbl" asp-for="Password">Parola</label>
+    <div class="pw"><input class="inp" asp-for="Password" type="password" autocomplete="new-password" required /><button type="button" data-eye="Password" aria-label="Parolayı göster"><i class="bi bi-eye"></i></button></div>
+    <div class="meter"><i id="pwM"></i></div><div class="rules" id="pwR"><span data-r="len">En az 8 karakter</span><span data-r="up">Büyük harf</span><span data-r="lo">Küçük harf</span><span data-r="dg">Rakam</span></div>
+    <label class="lbl" for="passwordConfirm">Parola (tekrar)</label><input class="inp" id="passwordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" required />
+    <label class="chk"><input type="checkbox" name="AcceptPrivacyPolicy" value="true" required /> <span><a href="#" data-toast="KVKK aydınlatma metni: kişisel verileriniz yalnızca rezervasyon ve seyahat işlemleriniz için işlenir; istediğiniz an hesabınızdan indirebilirsiniz.">KVKK aydınlatma metnini</a> okudum, kişisel verilerimin işlenmesine onay veriyorum. <b style="color:var(--gold)">*</b></span></label>
+    <label class="chk"><input type="checkbox" name="AcceptMarketing" value="true" /> Kampanya ve duyurulardan e-posta ile haberdar olmak istiyorum.</label>
+    <button class="btn btn-p wide" type="submit"><i class="bi bi-person-plus"></i>Hesap oluştur</button>
+  </form>
+  <p class="small">Zaten üye misiniz? <a asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]">Giriş yapın</a></p>
+</div></section>

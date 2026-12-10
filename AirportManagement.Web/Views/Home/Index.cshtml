@@ -1,0 +1,146 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "İstanbul Havalimanı";
+    var next = Model.Departures.FirstOrDefault();
+}
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="chip"><i></i>Akıllı, güvenli, zarif havalimanı deneyimi</span>
+      <h1>Dünyaya açılan <em>zarif</em> kapınız.</h1>
+      <p>Uçuş arayın, koltuğunuzu seçin, evden check-in yapın ve bagajınızı adım adım takip edin. Yolculuğun her anı tek bir premium platformda.</p>
+      <div class="cta"><a class="btn btn-p" href="#search"><i class="bi bi-search"></i>Uçuş Ara</a><a class="btn btn-g" asp-controller="CheckIn" asp-action="Index"><i class="bi bi-qr-code"></i>Online Check-in</a></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="orb"></div>
+      <svg class="pl" viewBox="0 0 400 400">
+        <defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E9DDF3"/></linearGradient>
+        <linearGradient id="gw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F5D4E2"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+        <g transform="rotate(38 200 200)">
+          <path d="M178 160 L32 234 L32 258 L178 218 Z" fill="url(#gw)"/><path d="M222 160 L368 234 L368 258 L222 218 Z" fill="url(#gw)"/>
+          <path d="M178 172 L32 246 L32 258 L178 218Z" fill="#D9C8D8" opacity=".5"/>
+          <ellipse cx="106" cy="224" rx="11" ry="24" fill="#D9C8D8"/><ellipse cx="294" cy="224" rx="11" ry="24" fill="#D9C8D8"/>
+          <path d="M184 300 L126 340 L126 356 L192 338Z" fill="url(#gw)"/><path d="M216 300 L274 340 L274 356 L208 338Z" fill="url(#gw)"/>
+          <path d="M200 30 C217 30 224 66 224 110 L224 292 C224 324 213 354 200 368 C187 354 176 324 176 292 L176 110 C176 66 183 30 200 30Z" fill="url(#gb)"/>
+          <path d="M200 48 C209 48 213 64 214 80 L186 80 C187 64 191 48 200 48Z" fill="#54236F"/>
+          <path d="M224 120 L224 292 C224 324 213 354 200 368 L200 30 C217 30 224 66 224 110Z" fill="#E9DDF3" opacity=".55"/>
+          <g fill="#A77BC8" opacity=".55"><circle cx="200" cy="110" r="3"/><circle cx="200" cy="130" r="3"/><circle cx="200" cy="150" r="3"/><circle cx="200" cy="240" r="3"/><circle cx="200" cy="260" r="3"/></g>
+        </g>
+      </svg>
+      @if (next is not null)
+      {
+        <div class="fl a"><span style="opacity:.75">Sıradaki kalkış</span><strong>@next.FlightNumber · @next.ArrivalCity</strong><span style="opacity:.75">Kapı @(next.GateNumber ?? "—") · <span data-dt="@next.ScheduledDeparture.ToString("s")" data-fmt="hm"></span></span></div>
+      }
+      <div class="fl c"><span style="opacity:.75"><i class="bi bi-globe2"></i> İstanbul</span><strong>100+ destinasyon</strong></div>
+      <div class="fl b"><span style="opacity:.75"><i class="bi bi-shield-check"></i> KVKK</span><strong>Güvenli ödeme</strong><div class="bar"><i></i></div></div>
+    </div>
+  </div>
+</header>
+
+<section class="wrap" id="search">
+  <partial name="_SearchForm" model='new FlightSearchViewModel { Date = DateOnly.Parse(Model.DefaultDate), To = "", ToLabel = "" }' />
+</section>
+
+<section class="sec wrap" id="dest">
+  <div class="dhead"><div><span class="eyebrow">Popüler destinasyonlar</span><h2 class="h2">Bir sonraki yolculuğunuz sizi bekliyor</h2><p class="lead">En çok tercih edilen rotalarda size özel fırsatlar.</p></div><span class="demo">Kişi başı · vergiler dahil</span></div>
+  <div class="dgrid">
+    @foreach (var d in Model.Destinations)
+    {
+      <a class="dcard" asp-controller="Flights" asp-action="Index" asp-route-from="IST" asp-route-to="@d.Iata" asp-route-date="@Model.DefaultDate" asp-route-toLabel="@($"{d.City} ({d.Iata})")">
+        <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-scene="@d.Key"></svg>
+        <span class="tag">@d.Tag</span><h3>@d.City</h3>
+        <div class="row"><span class="pr"><span data-cc="@d.CountryCode"></span>@if (d.Minutes is { } m) { <text> · </text><span data-min="@m"></span> }
+          @if (d.FromPrice is { } p) { <b><small>Başlayan fiyat</small> <span data-try="@p.ToString(CultureInfo.InvariantCulture)"></span></b> } else { <b><small>Sefer yok</small></b> }</span>
+          <span class="arrow"><i class="bi bi-arrow-up-right"></i></span></div>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="sec wrap" style="padding-top:0">
+  <div class="dhead"><div><span class="eyebrow">Canlı uçuş panosu</span><h2 class="h2">Kalkış ve varışlar</h2><p class="lead">Kapı, terminal ve durum bilgileri anlık olarak güncellenir.</p></div></div>
+  <div class="board">
+    <div class="bhead"><div class="seg" id="boardSeg"><button class="on" data-b="dep"><i class="bi bi-airplane"></i> Kalkış</button><button data-b="arr"><i class="bi bi-airplane-engines"></i> Varış</button></div>
+      <div style="display:flex;align-items:center;gap:12px"><span class="demo">Canlı</span><span class="clock" id="clock">--:--</span></div></div>
+    <table class="stack"><thead><tr><th>Saat</th><th>Uçuş</th><th>Şehir</th><th>Terminal / Kapı</th><th>Durum</th></tr></thead>
+      <tbody data-board="dep">
+        @foreach (var f in Model.Departures)
+        {
+          <tr><td data-l="Saat"><span class="tm" data-dt="@f.ScheduledDeparture.ToString("s")" data-fmt="hm"></span></td><td data-l="Uçuş"><span class="fno">@f.FlightNumber</span><span class="sub">@f.Airline</span></td>
+            <td data-l="Şehir"><b>@f.ArrivalCity</b><span class="sub">@f.ArrivalAirportCode</span></td><td data-l="Terminal">@(f.TerminalCode ?? "T1") · <b>@(f.GateNumber ?? "—")</b></td>
+            <td data-l="Durum"><span class="st st-@f.Status">@StatusText(f.Status)</span>@if (f.DelayMinutes > 0) { <span class="sub">+@f.DelayMinutes dk</span> }</td></tr>
+        }
+        @if (Model.Departures.Count == 0) { <tr><td colspan="5" class="muted">Bugün için kalan kalkış yok.</td></tr> }
+      </tbody>
+      <tbody data-board="arr" hidden>
+        @foreach (var f in Model.Arrivals)
+        {
+          <tr><td data-l="Saat"><span class="tm" data-dt="@f.ScheduledArrival.ToString("s")" data-fmt="hm"></span></td><td data-l="Uçuş"><span class="fno">@f.FlightNumber</span><span class="sub">@f.Airline</span></td>
+            <td data-l="Şehir"><b>@f.DepartureCity</b><span class="sub">@f.DepartureAirportCode</span></td><td data-l="Terminal">@(f.TerminalCode ?? "T1") · <b>@(f.GateNumber ?? "—")</b></td>
+            <td data-l="Durum"><span class="st st-@f.Status">@StatusText(f.Status)</span></td></tr>
+        }
+        @if (Model.Arrivals.Count == 0) { <tr><td colspan="5" class="muted">Bugün için kalan varış yok.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec wrap" style="padding-top:0">
+  <div class="dhead"><div><span class="eyebrow">Gerçek hava trafiği</span><h2 class="h2">İstanbul semalarında şu an</h2><p class="lead">OpenSky Network'ün gerçek ADS-B verisiyle havalimanı çevresindeki uçaklar, dakikada bir güncellenir.</p></div></div>
+  <partial name="_LiveTraffic" />
+</section>
+
+<section class="sec wrap" style="padding-top:0">
+  <div style="text-align:center;margin-bottom:40px"><span class="eyebrow">Hizmetlerimiz</span><h2 class="h2">Yolculuğun her adımı, tek platformda</h2><p class="lead" style="margin:0 auto">Rezervasyondan bagaj teslimine kadar tüm süreçler birbirine bağlı ve şeffaf.</p></div>
+  <div class="cards">
+    <div class="card"><div class="cic"><i class="bi bi-ticket-perforated"></i></div><h3>Rezervasyon & Bilet</h3><p>Uçuşunuzu seçin, koltuğunuzu belirleyin ve biletinizi saniyeler içinde alın.</p><a href="#search">Keşfet <i class="bi bi-arrow-right"></i></a></div>
+    <div class="card"><div class="cic"><i class="bi bi-qr-code-scan"></i></div><h3>Online Check-in</h3><p>Evden check-in yapın, QR kodlu biniş kartınızı telefonunuza alın.</p><a asp-controller="CheckIn" asp-action="Index">Keşfet <i class="bi bi-arrow-right"></i></a></div>
+    <div class="card"><div class="cic"><i class="bi bi-luggage"></i></div><h3>Bagaj Takibi</h3><p>Bagajınızın kayıttan teslimata kadar her adımını takip numarasıyla izleyin.</p><a asp-controller="Baggage" asp-action="Index">Keşfet <i class="bi bi-arrow-right"></i></a></div>
+    <div class="card"><div class="cic"><i class="bi bi-file-earmark-pdf"></i></div><h3>E-bilet ve biniş kartı</h3><p>Biletinizi ve biniş kartınızı QR kodlu PDF olarak indirin.</p><a asp-controller="Manage" asp-action="Index">Keşfet <i class="bi bi-arrow-right"></i></a></div>
+    <div class="card"><div class="cic"><i class="bi bi-currency-exchange"></i></div><h3>22 para birimi</h3><p>Fiyatları TCMB kurlarıyla dilediğiniz para biriminde görün.</p><a href="#" onclick="document.getElementById('curBtn').click();return false">Keşfet <i class="bi bi-arrow-right"></i></a></div>
+    <div class="card"><div class="cic"><i class="bi bi-translate"></i></div><h3>10 dil</h3><p>Türkçe, İngilizce, Arapça, İspanyolca, İtalyanca, Fransızca, Rusça, Almanca, Hollandaca ve Korece.</p><a href="#" onclick="document.getElementById('langBtn').click();return false">Keşfet <i class="bi bi-arrow-right"></i></a></div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom:40px"><div class="cta-band">
+  <div><span class="eyebrow">Sesiniz bizim için önemli</span><h2 class="h2">Deneyiminizi paylaşın</h2><p class="lead">Değerlendirme yazın, öneri veya şikayetinizi iletin; her başvuruya takip numarası veriyoruz.</p></div>
+  <div class="td-actions"><a class="btn btn-p" asp-controller="Reviews" asp-action="Index"><i class="bi bi-star"></i>Değerlendirmeler</a><a class="btn btn-o" asp-controller="Feedback" asp-action="Index"><i class="bi bi-envelope-paper"></i>Öneri & Şikayet</a></div>
+</div></section>
+
+<section class="sec" style="background:rgba(20,16,30,.6);border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:48px">
+  <div class="wrap"><div style="text-align:center;margin-bottom:44px"><span class="eyebrow">Nasıl çalışır?</span><h2 class="h2">Dört adımda kapıdan kapıya</h2></div>
+  <div class="steps">
+    <div class="step"><div class="n"><i class="bi bi-search"></i></div><h3>Uçuşunu bul</h3><p>Tarih ve rotaya göre en uygun uçuşu seç.</p></div>
+    <div class="step"><div class="n"><i class="bi bi-grid-3x3-gap"></i></div><h3>Koltuğunu seç</h3><p>Canlı koltuk haritasından yerini ayırt.</p></div>
+    <div class="step"><div class="n"><i class="bi bi-qr-code"></i></div><h3>Check-in yap</h3><p>QR kodlu biniş kartın telefonunda.</p></div>
+    <div class="step"><div class="n"><i class="bi bi-luggage"></i></div><h3>Bagajını izle</h3><p>Kayıttan teslimata her adımı takip et.</p></div>
+  </div></div>
+</section>
+
+<section class="wrap sec" id="home-about" style="padding-bottom:40px"><div class="info">
+  <div class="panel"><span class="eyebrow">Havalimanı bilgileri</span><h2>Konfor, güvenlik ve zarafet bir arada</h2>
+    <div class="ii"><i class="bi bi-building"></i><div><b>2 Terminal</b><span>Dış hatlar T1 · İç hatlar T2</span></div></div>
+    <div class="ii"><i class="bi bi-clock"></i><div><b>Check-in 3 saat önce açılır</b><span>Online check-in kalkıştan 24 saat önce başlar</span></div></div>
+    <div class="ii"><i class="bi bi-shield-check"></i><div><b>İki aşamalı güvenlik</b><span>Yolcu ve bagaj taraması kayıt altında</span></div></div>
+    <div class="ii"><i class="bi bi-train-front"></i><div><b>Ulaşım</b><span>Metro, servis ve kapalı otopark</span></div></div>
+  </div>
+  <div class="app"><div><span class="eyebrow">Anlık bildirimler</span><h2 class="h2">Gecikme ve kapı değişikliklerinden ilk siz haberdar olun</h2><p class="lead">Rezervasyon, ödeme, check-in ve uçuş durumu bildirimleri tek yerde.</p>
+    @if (User.Identity?.IsAuthenticated == true) { <a class="btn btn-p" style="margin-top:20px" asp-controller="Account" asp-action="Index"><i class="bi bi-journal-check"></i>Rezervasyonlarım</a> }
+    else { <a class="btn btn-p" style="margin-top:20px" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus"></i>Kayıt Ol</a> }</div>
+    <div class="phone" aria-hidden="true"><div class="screen">
+      <div class="notif"><b>✈ Kapı değişikliği</b>TK 1001 → A14</div>
+      <div class="notif" style="animation-delay:1s"><b>Check-in tamamlandı</b>Koltuk 12A</div>
+      <div class="notif" style="animation-delay:2s"><b>Bagaj yüklendi</b>TK482913</div>
+      <div class="notif" style="animation-delay:3s"><b>Ödeme onaylandı</b>PNR K7QX2M</div>
+    </div></div></div>
+</div></section>
+
+@section Scripts { <script src="~/js/scenes.js" asp-append-version="true"></script> }
+
+@functions {
+    static string StatusText(FlightStatus s) => s switch
+    {
+        FlightStatus.Planned => "Planlandı", FlightStatus.Scheduled => "Zamanında", FlightStatus.Boarding => "Biniş başladı",
+        FlightStatus.Departed => "Kalktı", FlightStatus.Arrived => "İndi", FlightStatus.Delayed => "Gecikmeli", _ => "İptal"
+    };
+}

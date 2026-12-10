@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    WEB KATMANI (ASP.NET Core MVC): Yolcular ve yöneticiler için web sitesi.
+    Veritabanına ASLA doğrudan bağlanmaz; tüm verileri API üzerinden alır.
+    Core'u yalnızca ortak DTO ve sabitleri kullanmak için tanır.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AirportManagement.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AirportManagement.Core\AirportManagement.Core.csproj" />
+    <!-- Yalnızca birleşik barındırma (Hosting:CombinedApi) için: API aynı sitede /api altında çalışır.
+         Web kodu yine API'ye HTTP üzerinden (ApiClient) konuşur; veritabanına doğrudan dokunmaz. -->
+    <ProjectReference Include="..\AirportManagement.ApiEndpoints\AirportManagement.ApiEndpoints.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DevExtreme.AspNet.Core" />
+    <PackageReference Include="DevExtreme.AspNet.Data" />
+  </ItemGroup>
+</Project>

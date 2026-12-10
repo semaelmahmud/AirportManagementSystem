@@ -1,0 +1,54 @@
+@model CreateReviewRequest
+@{
+    ViewData["Title"] = "Değerlendirmeler";
+    var sum = (ReviewSummaryDto)ViewData["Summary"]!;
+    var cats = new[] { "Genel", "Check-in", "Bagaj", "Güvenlik", "Biniş", "Web sitesi", "Uygulama", "Personel", "Temizlik", "Ulaşım" };
+}
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Değerlendirmeler</div>
+  <h1>Yolcu değerlendirmeleri</h1><p>Deneyiminizi paylaşın; her yorum hizmetimizi daha iyi hale getirir.</p></div></header>
+<section class="wrap" style="padding:0 0 80px"><div class="acc-grid">
+  <div>
+    <div class="box rv-summary">
+      <div class="rv-avg"><b>@sum.Average.ToString("0.0", CultureInfo.InvariantCulture)</b><span class="stars" style="--r:@sum.Average.ToString(CultureInfo.InvariantCulture)"></span><small><span data-num="@sum.Count"></span> değerlendirme</small></div>
+      <div class="rv-dist">
+        @for (var star = 5; star >= 1; star--)
+        {
+          var n = sum.Distribution.Count >= star ? sum.Distribution[star - 1] : 0;
+          var pct = sum.Count == 0 ? 0 : (int)Math.Round(n * 100.0 / sum.Count);
+          <div class="mrow"><span>@star ★</span><div class="mbar"><i style="width:@(pct)%"></i></div><b style="text-align:end">@n</b></div>
+        }
+      </div>
+    </div>
+    @foreach (var r in sum.Latest)
+    {
+      <article class="box rv-card">
+        <div class="rv-head"><span class="stars" style="--r:@r.Rating"></span><span class="demo">@r.Category</span></div>
+        <h3>@r.Title</h3><p>@r.Comment</p>
+        <div class="rv-foot"><span class="av sm">@(r.AuthorName.Length > 0 ? r.AuthorName[0] : '?')</span><b class="notr">@r.AuthorName</b><span class="muted" data-dt="@r.CreatedAt.ToString("s")" data-fmt="date"></span></div>
+      </article>
+    }
+    @if (sum.Count == 0) { <div class="empty" style="min-height:160px"><div><i class="bi bi-star"></i><h3 style="margin:10px 0 4px">İlk değerlendirmeyi siz yazın</h3></div></div> }
+  </div>
+  <aside>
+    <form class="box sticky-sum" method="post" asp-action="Index">
+      @Html.AntiForgeryToken()
+      <h3>Değerlendirme yazın</h3>
+      @if (ViewData["Error"] is string err) { <div class="alert"><i class="bi bi-exclamation-triangle"></i><span>@err</span></div> }
+      <label class="lbl">Puanınız</label>
+      <div class="rate-input" role="radiogroup" aria-label="Puan">
+        @for (var i = 5; i >= 1; i--)
+        {
+          <input type="radio" id="star@(i)" name="Rating" value="@i" checked="@(Model.Rating == i)" /><label for="star@(i)" title="@i">★</label>
+        }
+      </div>
+      <label class="lbl" asp-for="Category">Kategori</label>
+      <select class="inp" asp-for="Category">@foreach (var c in cats) { <option value="@c">@c</option> }</select>
+      <label class="lbl" asp-for="Title">Başlık</label><input class="inp" asp-for="Title" maxlength="120" required />
+      <label class="lbl" asp-for="Comment">Yorumunuz</label><textarea class="inp" asp-for="Comment" rows="5" maxlength="2000" required></textarea>
+      <label class="lbl" asp-for="AuthorName">Adınız</label><input class="inp" asp-for="AuthorName" maxlength="100" required />
+      <label class="lbl" asp-for="AuthorEmail">E-posta <small>(isteğe bağlı, yayımlanmaz)</small></label><input class="inp" asp-for="AuthorEmail" type="email" />
+      <button class="btn btn-p wide" type="submit"><i class="bi bi-send"></i>Gönder</button>
+      <p class="muted" style="font-size:.75rem;margin-top:10px">Değerlendirmeler yönetici onayından sonra yayımlanır.</p>
+    </form>
+  </aside>
+</div></section>

@@ -1,0 +1,48 @@
+@model DashboardDto
+@{
+    ViewData["Title"] = "Yönetim paneli";
+    var h = DateTime.Now.Hour; var greet = h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar";
+    var first = (User.Identity?.Name ?? "").Split(' ')[0];
+    var json = System.Text.Json.JsonSerializer.Serialize(Model, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web) { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } });
+}
+<div class="adm">
+  <partial name="_AdminNav" />
+  <div class="main">
+    <div class="topb"><div><h1>@greet, <span class="notr">@first</span> ✦</h1><p>Bugünün operasyon özeti · <span class="demo">Canlı</span></p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-p" asp-action="Reports"><i class="bi bi-download"></i>Rapor</a></div></div>
+    <div class="kpis">
+      <div class="kpi hl"><div class="ki"><i class="bi bi-people"></i></div><div class="kl">Toplam yolcu</div><div class="kv" data-num="@Model.TotalPassengers"></div><div class="kd">@Model.TotalEmployees personel</div></div>
+      <div class="kpi"><div class="ki"><i class="bi bi-airplane"></i></div><div class="kl">Günlük uçuş</div><div class="kv" data-num="@Model.TodayFlights"></div><div class="kd">@Model.CancelledFlightsToday iptal</div></div>
+      <div class="kpi"><div class="ki"><i class="bi bi-broadcast"></i></div><div class="kl">Aktif uçuş</div><div class="kv" data-num="@Model.ActiveFlights"></div><div class="kd">şu an</div></div>
+      <div class="kpi"><div class="ki"><i class="bi bi-hourglass-split"></i></div><div class="kl">Gecikmeli</div><div class="kv" data-num="@Model.DelayedFlights"></div><div class="kd">@Model.LostBaggage kayıp bagaj</div></div>
+      <div class="kpi"><div class="ki"><i class="bi bi-cash-coin"></i></div><div class="kl">Bugünkü gelir</div><div class="kv" data-try="@Model.TodayRevenue.ToString(CultureInfo.InvariantCulture)" data-compact></div><div class="kd">Ay: <span data-try="@Model.MonthRevenue.ToString(CultureInfo.InvariantCulture)" data-compact></span></div></div>
+    </div>
+    <div class="g2">
+      <div class="pnl"><div class="ph"><h3>Haftalık yolcu trafiği</h3><span class="demo">7 gün</span></div><div id="chPax" style="height:280px"></div></div>
+      <div class="pnl"><div class="ph"><h3>Uçuş durumları</h3><span class="demo">Bugün</span></div><div id="chStatus" style="height:280px"></div></div>
+    </div>
+    <div class="g2">
+      <div class="pnl"><div class="ph"><h3>Aylık gelir</h3></div><div id="chRev" style="height:300px"></div></div>
+      <div class="pnl"><div class="ph"><h3>Bildirimler</h3></div><div class="nlist">
+        @foreach (var n in Model.RecentNotifications.Take(6))
+        {
+          <div class="ni"><span class="ic" style="background:var(--p100);color:var(--p700)"><i class="bi bi-bell"></i></span><div style="flex:1"><b>@n.Title</b><span>@n.Message</span></div><span class="muted" style="font-size:.75rem;white-space:nowrap" data-dt="@n.CreatedAt.ToString("s")" data-fmt="dm"></span></div>
+        }
+        @if (Model.RecentNotifications.Count == 0) { <p class="muted">Bildirim yok.</p> }
+      </div></div>
+    </div>
+    <div class="g2">
+      <div class="pnl" style="padding:0;overflow:hidden"><div class="ph" style="padding:22px 22px 0"><h3>Sıradaki uçuşlar</h3><a class="btn btn-o btn-sm" asp-action="Flights">Uçuşları yönet</a></div>
+        <table class="stack"><thead><tr><th>Uçuş</th><th>Rota</th><th>Kalkış</th><th>Kapı</th><th>Doluluk</th><th>Durum</th></tr></thead><tbody>
+          @foreach (var f in Model.UpcomingFlights.Take(8))
+          {
+            var lf = f.Capacity == 0 ? 0 : (int)Math.Round(f.SoldSeats * 100.0 / f.Capacity);
+            <tr><td data-l="Uçuş"><span class="fno">@f.FlightNumber</span></td><td data-l="Rota" style="white-space:nowrap">@f.Route</td><td data-l="Kalkış" data-dt="@f.ScheduledDeparture.ToString("s")" data-fmt="hm"></td><td data-l="Kapı"><b>@(f.GateNumber ?? "—")</b></td>
+              <td data-l="Doluluk"><div style="display:flex;align-items:center;gap:8px"><div class="mbar" style="flex:1;min-width:60px"><i style="width:@(lf)%"></i></div>@(lf)%</div></td><td data-l="Durum"><span class="st st-@f.Status">@f.Status</span></td></tr>
+          }
+        </tbody></table></div>
+      <div class="pnl"><div class="ph"><h3>Bagaj durumu</h3></div><div id="chBag" style="height:280px"></div></div>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="dash-data">@Html.Raw(json)</script>

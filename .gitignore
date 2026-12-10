@@ -1,0 +1,23 @@
+## Visual Studio / .NET
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+TestResults/
+*.trx
+*.coverage
+packages/
+node_modules/
+## Gizli ayarlar - asla commit etme
+appsettings.*.local.json
+secrets.json
+DevExpress_License.txt
+
+## Yayın çıktıları ve sunucuya özel dosyalar
+publish/
+**/App_Data/keys/
+appsettings.Production.json
+*.pubxml.user

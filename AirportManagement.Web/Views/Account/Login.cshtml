@@ -1,0 +1,30 @@
+@model LoginViewModel
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Config
+@{ ViewData["Title"] = "Giriş"; }
+<section class="auth-page"><div class="auth-card box">
+  <div class="auth-head"><span class="mark"><i class="bi bi-airplane-fill"></i></span><h1>Hesabınıza giriş yapın</h1>
+    <p class="lead">Yolcu hesabınızla biletlerinizi, check-in ve bagaj işlemlerinizi yönetin.</p></div>
+  @if (ViewData["Error"] is string err) { <div class="alert"><i class="bi bi-exclamation-octagon"></i><span>@err</span></div> }
+  <form method="post" asp-action="Login" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="ReturnUrl" />
+    <label class="lbl" asp-for="Email">E-posta</label><input class="inp" asp-for="Email" autocomplete="username" placeholder="ornek@airport.local" />
+    <span asp-validation-for="Email" class="err"></span>
+    <label class="lbl" asp-for="Password">Parola</label>
+    <div class="pw"><input class="inp" asp-for="Password" type="password" autocomplete="current-password" /><button type="button" data-eye="Password" aria-label="Parolayı göster"><i class="bi bi-eye"></i></button></div>
+    <span asp-validation-for="Password" class="err"></span>
+    <label class="chk"><input type="checkbox" name="remember" value="true" checked /> Beni hatırla</label>
+    <button class="btn btn-p wide" type="submit"><i class="bi bi-box-arrow-in-right"></i>Giriş yap</button>
+  </form>
+  <p class="small">Hesabınız yok mu? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Hemen kayıt olun</a></p>
+  @if (Config.GetValue("Hosting:ShowDemoAccounts", true))
+  {
+  <details class="demoacc"><summary>Demo hesaplar · parola: Airport123!</summary>
+    <div class="chips notr">
+      <button type="button" onclick="document.getElementById('Email').value='yolcu@airport.local';document.getElementById('Password').value='Airport123!'">Yolcu</button>
+    </div></details>
+  }
+  <a class="staff-door" asp-action="StaffLogin"><i class="bi bi-shield-lock"></i><span><b>Personel / Yönetici misiniz?</b> Yönetim girişi</span><i class="bi bi-arrow-right"></i></a>
+  <p class="muted" style="font-size:.75rem;margin-top:12px">5 hatalı denemede hesap 10 dakika kilitlenir (kaba kuvvet koruması).</p>
+</div></section>

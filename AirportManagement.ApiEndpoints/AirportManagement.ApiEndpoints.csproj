@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    API UÇ NOKTALARI (sınıf kütüphanesi): Controller'lar, hata yönetimi, doğrulama filtresi ve API kurulumu.
+    İki şekilde barındırılır:
+      1) AirportManagement.API  → ayrı süreç (geliştirme, masaüstü uygulaması)
+      2) AirportManagement.Web  → "Hosting:CombinedApi = true" ise web sitesiyle aynı sitede /api altında
+         (tek siteye izin veren ücretsiz barındırma için). Web yine API'ye HTTP üzerinden konuşur.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AirportManagement.API</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+  <!-- Web SDK'nın örtük using'leri (sınıf kütüphanesinde elle eklenir) -->
+  <ItemGroup>
+    <Using Include="System.Net.Http.Json" />
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Hosting" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Routing" />
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Hosting" />
+    <Using Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AirportManagement.Application\AirportManagement.Application.csproj" />
+    <ProjectReference Include="..\AirportManagement.Infrastructure\AirportManagement.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+  </ItemGroup>
+</Project>

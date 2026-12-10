@@ -1,0 +1,30 @@
+@model LookupViewModel
+@{ ViewData["Title"] = "Rezervasyonum"; ViewData["Hint"] = "PNR kodunuz e-biletinizde ve onay e-postanızda yer alır."; }
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Rezervasyonum</div>
+  <h1>Rezervasyonum</h1><p>PNR kodunuz ve soyadınızla biletlerinizi görüntüleyin, e-biletinizi PDF olarak indirin.</p></div></header>
+<section class="wrap"><div class="ci">
+  <partial name="_Lookup" model="Model" />
+  <div>
+    @if (Model.Tickets.Count == 0)
+    {
+      <div class="empty"><div><i class="bi bi-ticket-perforated"></i><h3 style="margin:10px 0 6px">Biletleriniz burada görünecek</h3><p style="margin:0">PNR ve soyadınızı girin.</p></div></div>
+    }
+    else
+    {
+      <div class="box">
+        <div class="ph"><div><span class="eyebrow">PNR</span><div class="pnr-big">@Model.Pnr</div></div>
+          <a class="btn btn-p" asp-action="ETicket" asp-route-pnr="@Model.Pnr" asp-route-lastName="@Model.LastName"><i class="bi bi-file-earmark-pdf"></i>E-bileti indir (PDF)</a></div>
+        @foreach (var t in Model.Tickets)
+        {
+          <div class="tk-row">
+            <div><b>@t.FlightNumber · @t.Route</b><span class="sub"><span data-dt="@t.ScheduledDeparture.ToString("s")" data-fmt="dm"></span> · @t.PassengerName</span></div>
+            <div><small class="muted">Bilet</small><b class="notr">@t.TicketNumber</b></div>
+            <div><small class="muted">Koltuk</small><b>@(t.SeatNumber ?? "—")</b></div>
+            <div><span class="st st-@(t.IsCheckedIn ? "Boarding" : "Scheduled")">@(t.IsCheckedIn ? "Check-in yapıldı" : t.Status == TicketStatus.Issued ? "Kesildi" : t.Status.ToString())</span></div>
+          </div>
+        }
+        <div class="td-actions"><a class="btn btn-o" asp-controller="CheckIn" asp-action="Index" asp-route-pnr="@Model.Pnr" asp-route-lastName="@Model.LastName"><i class="bi bi-qr-code"></i>Online check-in</a></div>
+      </div>
+    }
+  </div>
+</div></section>

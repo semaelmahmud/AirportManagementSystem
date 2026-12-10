@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    APPLICATION KATMANI: İş kuralları ve servisler
+    (örn. "aynı uçuşta aynı koltuk iki kez satılamaz").
+    Sadece Core'u tanır. Veritabanının nasıl çalıştığını BİLMEZ.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AirportManagement.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AirportManagement.Core\AirportManagement.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <!-- IApplicationDbContext (DbSet, async LINQ) için. SQL Server'a özgü paket DEĞİL. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+</Project>

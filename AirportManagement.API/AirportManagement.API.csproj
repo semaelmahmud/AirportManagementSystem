@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    API KATMANI: WPF ve Web uygulamalarının konuştuğu TEK kapı (REST API).
+    Application (iş kuralları) ve Infrastructure (veritabanı) katmanlarını kullanır.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AirportManagement.API</RootNamespace>
+    <!-- XML yorumlarını Swagger dokümantasyonunda kullanabilmek için -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Controller'lar ve API kurulumu bu kütüphanede (web sitesi de aynı kütüphaneyle birleşik barındırabilir) -->
+    <ProjectReference Include="..\AirportManagement.ApiEndpoints\AirportManagement.ApiEndpoints.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+    <!-- EF Core migration komutlarının API projesinden çalışabilmesi için -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

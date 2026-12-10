@@ -1,0 +1,14 @@
+@model LookupViewModel
+@* PNR + soyad formu (Rezervasyonum ve Check-in sayfaları) *@
+<form class="box" method="post">
+  @Html.AntiForgeryToken()
+  <h3>Rezervasyonunuzu bulun</h3><p class="lead">Örnek: <b class="notr">K7QX2M</b> / <b class="notr">Yılmaz</b></p>
+  @if (ViewData["Error"] is string err) { <div class="alert"><i class="bi bi-exclamation-triangle"></i><span>@err</span></div> }
+  <div asp-validation-summary="ModelOnly" class="alert-list"></div>
+  <label class="lbl" asp-for="Pnr">PNR / Rezervasyon kodu</label><input class="inp" asp-for="Pnr" maxlength="6" style="text-transform:uppercase" autocomplete="off" />
+  <span asp-validation-for="Pnr" class="err"></span>
+  <label class="lbl" asp-for="LastName">Soyad</label><input class="inp" asp-for="LastName" autocomplete="family-name" />
+  <span asp-validation-for="LastName" class="err"></span>
+  <button class="btn btn-p wide" type="submit"><i class="bi bi-search"></i>Sorgula</button>
+  <p class="muted" style="font-size:.8rem;margin:12px 0 0">@ViewData["Hint"]</p>
+</form>

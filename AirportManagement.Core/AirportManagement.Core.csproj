@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CORE KATMANI: Projenin kalbi. Entity'ler, DTO'lar, arayüzler ve sabitler burada.
+    HİÇBİR projeye ve HİÇBİR NuGet paketine bağımlı DEĞİLDİR (Clean Architecture kuralı).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AirportManagement.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

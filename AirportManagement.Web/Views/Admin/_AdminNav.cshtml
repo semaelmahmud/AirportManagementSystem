@@ -1,0 +1,36 @@
+@using System.Security.Claims
+@using AirportManagement.Core.Constants
+@{
+    var roles = User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToHashSet();
+    bool Any(params string[] r) => r.Any(roles.Contains);
+    var mgr = new[] { Roles.Administrator, Roles.AirportManager };
+    var action = (string?)ViewContext.RouteData.Values["action"];
+    string A(string a) => action == a ? "act" : "";
+    var name = User.Identity?.Name ?? "";
+}
+<aside class="side">
+  <div class="who"><div class="av">@string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]))</div><div><b class="notr">@name</b><small>@string.Join(", ", roles)</small></div></div>
+  <h4>Genel</h4>
+  <a class="@A("Index")" asp-action="Index"><i class="bi bi-grid-1x2"></i>Dashboard</a>
+  <h4>Operasyon</h4>
+  <a class="@A("Flights")" asp-action="Flights"><i class="bi bi-airplane"></i>Uçuşlar</a>
+  <a class="@A("Live")" asp-action="Live"><i class="bi bi-broadcast-pin"></i>Canlı hava trafiği</a>
+  @if (Any([.. mgr, Roles.CheckInOfficer, Roles.BaggageOfficer, Roles.SecurityOfficer])) { <a class="@A("Baggage")" asp-action="Baggage"><i class="bi bi-luggage"></i>Bagaj</a> }
+  <h4>Ticari</h4>
+  @if (Any([.. mgr, Roles.CheckInOfficer])) { <a class="@A("Passengers")" asp-action="Passengers"><i class="bi bi-people"></i>Yolcular</a> }
+  @if (Any([.. mgr, Roles.CheckInOfficer, Roles.FinanceOfficer])) { <a class="@A("Reservations")" asp-action="Reservations"><i class="bi bi-journal-check"></i>Rezervasyonlar</a> }
+  @if (Any([.. mgr, Roles.FinanceOfficer])) { <a class="@A("Payments")" asp-action="Payments"><i class="bi bi-credit-card"></i>Ödemeler</a> }
+  @if (Any([.. mgr]))
+  {
+    <h4>Müşteri deneyimi</h4>
+    <a class="@A("Activity")" asp-action="Activity"><i class="bi bi-person-walking"></i>Ziyaretçiler ve girişler</a>
+    <a class="@A("Feedback")" asp-action="Feedback"><i class="bi bi-envelope-paper"></i>Öneri & Şikayet</a>
+    <a class="@A("Reviews")" asp-action="Reviews"><i class="bi bi-star"></i>Değerlendirmeler</a>
+  }
+  <h4>Yönetim</h4>
+  @if (Any([.. mgr, Roles.HRManager])) { <a class="@A("Employees")" asp-action="Employees"><i class="bi bi-person-badge"></i>Personel</a> }
+  @if (Any([.. mgr, Roles.FinanceOfficer, Roles.HRManager])) { <a class="@A("Reports")" asp-action="Reports"><i class="bi bi-file-earmark-bar-graph"></i>Raporlar</a> }
+  @if (Any(Roles.Administrator)) { <a class="@A("Users")" asp-action="Users"><i class="bi bi-person-gear"></i>Kullanıcılar</a><a class="@A("Audit")" asp-action="Audit"><i class="bi bi-shield-check"></i>Denetim kaydı</a> }
+  <h4>Site</h4>
+  <a asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i>Web sitesi</a>
+</aside>

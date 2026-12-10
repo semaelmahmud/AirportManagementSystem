@@ -1,0 +1,20 @@
+@* GERÇEK hava trafiği (OpenSky Network). Tarayıcı veriyi doğrudan API'den alır ve 60 sn'de bir yeniler. *@
+<div class="live" id="live" data-airport="IST" data-radius="150">
+  <div class="live-grid">
+    <div class="pnl radar-pnl">
+      <div class="ph"><h3><i class="bi bi-broadcast-pin" style="color:var(--gold)"></i> Canlı hava sahası</h3><span class="demo" id="liveStamp">—</span></div>
+      <div class="radar"><svg id="radar" viewBox="0 0 400 400" aria-label="İstanbul çevresindeki gerçek uçaklar"></svg></div>
+      <p class="muted" style="font-size:.78rem;margin:8px 0 0">İstanbul Havalimanı çevresi 150 km · Kaynak: OpenSky Network (gerçek ADS-B verisi)</p>
+    </div>
+    <div class="pnl" style="padding:0;overflow:hidden">
+      <div class="ph" style="padding:18px 20px 0"><h3>Şu an havadaki uçaklar</h3><span class="demo"><b id="liveCount">0</b> uçak</span></div>
+      <div class="live-table"><table class="stack"><thead><tr><th>Çağrı kodu</th><th>Havayolu</th><th>İrtifa</th><th>Hız</th><th>Uzaklık</th></tr></thead><tbody id="liveBody"><tr><td colspan="5" class="muted">Yükleniyor…</td></tr></tbody></table></div>
+    </div>
+  </div>
+  <div class="pnl" style="padding:0;overflow:hidden;margin-top:20px">
+    <div class="ph" style="padding:18px 20px 0"><h3>İstanbul'un gerçek uçuşları (dün)</h3>
+      <div class="seg" id="liveSeg"><button class="on" data-l="dep">Kalkış</button><button data-l="arr">Varış</button></div></div>
+    <div class="live-table"><table class="stack"><thead><tr><th>Çağrı kodu</th><th>Havayolu</th><th>Nereden</th><th>Nereye</th><th>Saat (UTC)</th></tr></thead><tbody id="liveBoard"><tr><td colspan="5" class="muted">Yükleniyor…</td></tr></tbody></table></div>
+    <p class="muted" style="font-size:.78rem;margin:0;padding:10px 20px 16px">OpenSky uçuş kayıtları gece işlendiği için bu liste bir önceki güne aittir. Bilet satışı sistemimizin kendi tarifesiyle yapılır.</p>
+  </div>
+</div>

@@ -1,0 +1,38 @@
+@model PaymentViewModel
+@{ ViewData["Title"] = "Ödeme"; }
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Ödeme</div>
+  <h1>Ödeme</h1><p>Rezervasyonunuz oluşturuldu ve koltuğunuz ayrıldı. Ödemeyi tamamladığınızda biletiniz kesilir.</p>
+  <partial name="_Steps" model="2" /></div></header>
+
+<section class="wrap" style="padding:0 0 80px"><div class="seat-layout">
+  <form method="post" asp-action="Pay" class="box" id="payForm" autocomplete="off">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="pnrs" value="@Model.Pnrs" />
+    @if (ViewData["Error"] is string err) { <div class="alert"><i class="bi bi-exclamation-triangle"></i><span>@err</span></div> }
+    <h3>Ödeme yöntemi</h3>
+    <div class="paym">
+      <label><input type="radio" name="method" value="CreditCard" checked /><span><i class="bi bi-credit-card-2-front"></i>Kredi kartı</span></label>
+      <label><input type="radio" name="method" value="DebitCard" /><span><i class="bi bi-credit-card"></i>Banka kartı</span></label>
+      <label><input type="radio" name="method" value="BankTransfer" /><span><i class="bi bi-bank"></i>Havale / EFT</span></label>
+    </div>
+    <div id="cardFields">
+      <div class="ccard"><div class="chip-ico"></div><div class="no" id="cardPreviewNo">•••• •••• •••• ••••</div><div class="nm" id="cardPreviewName">AD SOYAD</div><i class="bi bi-airplane-fill"></i></div>
+      <label class="lbl" for="cardHolder">Kart üzerindeki ad</label><input class="inp" id="cardHolder" name="cardHolder" autocomplete="off" />
+      <label class="lbl" for="cardNumber">Kart numarası</label><input class="inp" id="cardNumber" name="cardNumber" inputmode="numeric" placeholder="4111 1111 1111 1111" autocomplete="off" />
+      <div class="row2"><div><label class="lbl" for="expiry">Son kullanma (AA/YY)</label><input class="inp" id="expiry" name="expiry" placeholder="12/29" autocomplete="off" /></div>
+        <div><label class="lbl" for="cvc">CVC</label><input class="inp" id="cvc" name="cvc" inputmode="numeric" maxlength="4" placeholder="123" autocomplete="off" /></div></div>
+    </div>
+    <div class="note"><i class="bi bi-shield-lock"></i><span>Ödeme simülasyondur; gerçek kart bilgisi istenmez. Test için 4111 1111 1111 1111 kullanabilirsiniz. Kart bilgileri sunucuya gönderilmez ve saklanmaz.</span></div>
+    <button class="btn btn-p wide" style="margin-top:16px" id="payBtn" type="submit"><i class="bi bi-lock-fill"></i>Öde ve bileti kes</button>
+  </form>
+  <aside class="box sum sticky-sum">
+    <h3>Rezervasyon</h3>
+    @foreach (var r in Model.Reservations)
+    {
+      <div><span>PNR <b class="pnr">@r.PnrCode</b><span class="sub">@r.FlightNumber · @r.Route · <span data-dt="@r.ScheduledDeparture.ToString("s")" data-fmt="dm"></span></span></span><b data-try="@r.OutstandingAmount.ToString(CultureInfo.InvariantCulture)"></b></div>
+      @foreach (var t in r.Tickets) { <div class="sub2"><span>@t.PassengerName</span><span>Koltuk @(t.SeatNumber ?? "—")</span></div> }
+    }
+    <div class="tot"><span>Ödenecek</span><span data-try="@Model.Outstanding.ToString(CultureInfo.InvariantCulture)"></span></div>
+    <span class="muted" style="font-size:.78rem">Tahsilat Türk lirası (TRY) üzerinden yapılır; diğer para birimleri bilgi amaçlıdır.</span>
+  </aside>
+</div></section>

@@ -1,0 +1,43 @@
+@model SeatSelectionViewModel
+@{
+    ViewData["Title"] = "Koltuk seçimi";
+    var cabin = Model.Cabin.ToString();
+    var cabinName = Model.Cabin switch { SeatClass.First => "First", SeatClass.Business => "Business", _ => "Ekonomi" };
+}
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Uçuşlar / Koltuk seçimi</div>
+  <h1>Koltuğunuzu seçin</h1><p>@cabinName sınıfında boş koltuklardan birini seçin. Seçmezseniz koltuğunuz check-in sırasında atanır.</p>
+  <partial name="_Steps" model="1" /></div></header>
+
+<section class="wrap" style="padding:0 0 80px"><form method="post" asp-action="Reserve" class="seat-layout">
+  @Html.AntiForgeryToken()
+  <input type="hidden" name="flights" value="@string.Join(",", Model.Legs.Select(l => l.Flight.Id))" />
+  <input type="hidden" name="cabin" value="@cabin" />
+  <div class="seat-legs">
+  @for (var i = 0; i < Model.Legs.Count; i++)
+  {
+      var leg = Model.Legs[i]; var f = leg.Flight; var m = leg.Map;
+      <div class="box seat-box">
+        <div class="ph"><div><span class="eyebrow">@(Model.Legs.Count > 1 ? $"Uçuş {i + 1} / {Model.Legs.Count}" : "Uçuş")</span>
+          <h3 style="margin-top:10px">@f.DepartureCity → @f.ArrivalCity</h3>
+          <p class="lead" style="margin:4px 0 0">@f.FlightNumber · @f.Airline · @f.AircraftModel · <span data-dt="@f.ScheduledDeparture.ToString("s")" data-fmt="dm"></span></p></div>
+          <div class="seat-pick">Seçilen koltuk<b id="seatLbl@(i)">—</b></div></div>
+        <input type="hidden" name="seats" id="seat@(i)" value="" />
+        <div class="cabin-wrap"><div class="seatmap" data-rows="@m.Rows" data-per="@m.SeatsPerRow" data-first="@m.FirstClassRows" data-business="@m.BusinessRows"
+             data-taken="@System.Text.Json.JsonSerializer.Serialize(m.TakenSeats)" data-cabin="@cabin" data-input="seat@(i)" data-label="seatLbl@(i)"></div></div>
+        <div class="legend" style="justify-content:center;margin-top:14px"><span><i style="background:rgba(255,255,255,.15);border:1px solid var(--line)"></i>Boş</span><span><i style="background:#3a3350"></i>Dolu</span><span><i style="background:#FFC531"></i>Business / First</span><span><i style="background:#8B5CF6"></i>Seçili</span></div>
+      </div>
+  }
+  </div>
+  <aside class="box sum sticky-sum">
+    <h3>Özet</h3>
+    @foreach (var leg in Model.Legs)
+    {
+      <div><span>@leg.Flight.FlightNumber · @leg.Flight.DepartureAirportCode → @leg.Flight.ArrivalAirportCode</span><b data-try="@leg.Price.ToString(CultureInfo.InvariantCulture)"></b></div>
+    }
+    <div><span>Sınıf</span><b>@cabinName</b></div>
+    <div><span>Bagaj hakkı</span><b>@(Model.Cabin == SeatClass.Economy ? "23 kg + 8 kg" : "2 × 32 kg")</b></div>
+    <div class="tot"><span>Toplam</span><span data-try="@Model.Total.ToString(CultureInfo.InvariantCulture)"></span></div>
+    <button class="btn btn-p" type="submit"><i class="bi bi-lock"></i>Devam et: ödeme</button>
+    <span class="muted" style="font-size:.78rem">Fiyatlar kişi başıdır; vergi ve harçlar dahildir.</span>
+  </aside>
+</form></section>

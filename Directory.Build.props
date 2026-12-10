@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Bu dosya Solution'daki TÜM projelere otomatik uygulanır.
+    Ortak ayarları tek yerde tutarak her .csproj dosyasında tekrar yazmaktan kurtuluruz.
+  -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Company>Airport Management System</Company>
+    <Product>Airport Management System</Product>
+    <Version>0.2.0</Version>
+  </PropertyGroup>
+</Project>

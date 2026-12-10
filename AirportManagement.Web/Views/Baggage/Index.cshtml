@@ -1,0 +1,47 @@
+@model BaggageDto?
+@{
+    ViewData["Title"] = "Bagaj Takibi";
+    var steps = new (BaggageStatus S, string T, string I)[] { (BaggageStatus.Registered, "Kayıt edildi", "bi-tag"), (BaggageStatus.CheckedIn, "Check-in yapıldı", "bi-box-seam"),
+        (BaggageStatus.SecurityChecked, "Güvenlik kontrolü", "bi-shield-check"), (BaggageStatus.Loaded, "Uçağa yüklendi", "bi-box-arrow-in-up"),
+        (BaggageStatus.InTransit, "Yolda", "bi-airplane"), (BaggageStatus.Delivered, "Teslim edildi", "bi-hand-thumbs-up") };
+}
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Bagaj Takibi</div>
+  <h1>Bagaj Takibi</h1><p>Takip numaranızla bagajınızın kayıttan teslimata kadar her adımını görün.</p></div></header>
+<section class="wrap"><div class="bg">
+  <form class="box" method="get">
+    <h3>Bagajınızı sorgulayın</h3><p class="lead">Takip numarası bagaj etiketinizde yazar.</p>
+    @if (ViewData["Error"] is string err) { <div class="alert"><i class="bi bi-exclamation-triangle"></i><span>@err</span></div> }
+    <label class="lbl" for="tn">Takip numarası</label><input class="inp" id="tn" name="tn" value="@ViewData["Tn"]" placeholder="TK482913" style="text-transform:uppercase" required />
+    <button class="btn btn-p wide" type="submit"><i class="bi bi-search"></i>Sorgula</button>
+    <p class="muted" style="font-size:.8rem;margin:12px 0 0">Takip numarası bagaj etiketinizde ve biniş kartınızda yer alır.</p>
+  </form>
+  <div class="box">
+    @if (Model is null)
+    {
+      <div class="empty" style="min-height:260px"><div><i class="bi bi-luggage"></i><h3 style="margin:10px 0 4px">Bagajınızın yolculuğu burada</h3><p style="margin:0">Takip numaranızı girin.</p></div></div>
+    }
+    else
+    {
+      var lost = Model.Status is BaggageStatus.Lost or BaggageStatus.Damaged;
+      var cur = Array.FindIndex(steps, s => s.S == Model.Status);
+      if (lost) cur = Model.History.Count > 0 ? Math.Max(0, Array.FindIndex(steps, s => s.S == Model.History.Where(h => h.Status is not BaggageStatus.Lost and not BaggageStatus.Damaged).Select(h => h.Status).DefaultIfEmpty(BaggageStatus.Registered).Last())) : 0;
+      var pct = lost ? 50 : (int)Math.Round(cur * 100.0 / (steps.Length - 1));
+      <div class="ph"><h3 class="notr">@Model.TrackingNumber</h3><span class="st @(lost ? "st-Cancelled" : Model.Status == BaggageStatus.Delivered ? "st-Arrived" : "st-Boarding")">@(lost ? (Model.Status == BaggageStatus.Lost ? "Kayıp" : "Hasarlı") : steps[Math.Max(0, cur)].T)</span></div>
+      <div class="bsum"><div><small>Uçuş</small><b>@Model.FlightNumber · @Model.Route</b></div><div><small>Ağırlık</small><b>@Model.WeightKg.ToString("0.0") kg</b></div>
+        <div><small>Sahibi</small><b>@Model.PassengerName</b></div><div><small>Konum</small><b>@Model.CurrentLocation</b></div></div>
+      <div class="prog"><i style="width:@(pct)%"></i></div>
+      <ol class="tl">
+        @for (var i = 0; i < steps.Length; i++)
+        {
+            var h = Model.History.LastOrDefault(x => x.Status == steps[i].S);
+            <li class="@(i < cur || (i == cur && Model.Status == BaggageStatus.Delivered) ? "done" : i == cur && !lost ? "now" : "")"><span class="dot"><i class="bi @steps[i].I"></i></span><b>@steps[i].T</b>
+              <span>@if (h is not null) { <span data-dt="@h.Timestamp.ToString("s")" data-fmt="dm"></span><text> · @h.Location</text> } else { <text>Bekleniyor</text> }</span></li>
+        }
+        @if (lost)
+        {
+          <li class="now"><span class="dot" style="border-color:#F43F5E;color:#FDA4AF"><i class="bi bi-exclamation-triangle"></i></span><b style="color:#FDA4AF">Kayıp bagaj kaydı açıldı</b><span>Kayıp eşya ofisi sizinle iletişime geçecek</span></li>
+        }
+      </ol>
+    }
+  </div>
+</div></section>

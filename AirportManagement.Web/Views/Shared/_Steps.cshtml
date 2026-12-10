@@ -1,0 +1,7 @@
+@model int
+@* Satın alma adımları göstergesi *@
+<ol class="steps-bar">
+  <li class="@(Model > 1 ? "done" : Model == 1 ? "now" : "")"><i class="bi bi-grid-3x3-gap"></i><span>Koltuk seçimi</span></li>
+  <li class="@(Model > 2 ? "done" : Model == 2 ? "now" : "")"><i class="bi bi-credit-card"></i><span>Ödeme</span></li>
+  <li class="@(Model == 3 ? "now" : "")"><i class="bi bi-ticket-perforated"></i><span>Biletiniz</span></li>
+</ol>

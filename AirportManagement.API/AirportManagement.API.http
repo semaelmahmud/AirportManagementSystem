@@ -1,0 +1,5 @@
+@ApiBase = https://localhost:7001
+
+### API sağlık kontrolü
+GET {{ApiBase}}/api/health
+Accept: application/json

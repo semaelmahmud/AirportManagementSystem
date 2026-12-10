@@ -1,0 +1,34 @@
+@model LookupViewModel
+@{ ViewData["Title"] = "Online Check-in"; ViewData["Hint"] = "Online check-in kalkıştan 24 saat önce açılır, 45 dakika önce kapanır."; }
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Check-in</div>
+  <h1>Online Check-in</h1><p>Kalkıştan 24 saat önce başlar. PNR kodunuz ve soyadınızla giriş yapın, QR kodlu biniş kartınızı alın.</p></div></header>
+<section class="wrap"><div class="ci">
+  <partial name="_Lookup" model="Model" />
+  <div>
+    @if (Model.Tickets.Count == 0)
+    {
+      <div class="empty"><div><i class="bi bi-ticket-perforated"></i><h3 style="margin:10px 0 6px">Biniş kartınız burada görünecek</h3><p style="margin:0">Check-in yaptıktan sonra QR kodlu kartınız oluşturulur.</p></div></div>
+    }
+    else
+    {
+      <div class="box">
+        <h3>Check-in yapılacak bilet</h3><p class="lead">Koltuğunuz yoksa tercihinizi yazın; boş bırakırsanız sistem otomatik atar.</p>
+        @foreach (var t in Model.Tickets)
+        {
+          var open = t.ScheduledDeparture - DateTime.Now <= TimeSpan.FromHours(24) && t.ScheduledDeparture - DateTime.Now >= TimeSpan.FromMinutes(45);
+          <form method="post" asp-action="Complete" class="tk-row tk-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="pnr" value="@Model.Pnr" /><input type="hidden" name="lastName" value="@Model.LastName" /><input type="hidden" name="ticketId" value="@t.Id" />
+            <div><b>@t.FlightNumber · @t.Route</b><span class="sub"><span data-dt="@t.ScheduledDeparture.ToString("s")" data-fmt="dm"></span> · @t.PassengerName</span></div>
+            <div><small class="muted">Koltuk</small>@if (t.SeatNumber is null) { <input class="inp sm" name="seat" placeholder="12A" maxlength="3" /> } else { <b>@t.SeatNumber</b> }</div>
+            <div>
+              @if (t.IsCheckedIn) { <span class="st st-Boarding">Check-in yapıldı</span> }
+              else if (!open) { <span class="st st-Planned">@(t.ScheduledDeparture - DateTime.Now > TimeSpan.FromHours(24) ? "Henüz açılmadı" : "Kapandı")</span> }
+              else { <button class="btn btn-p btn-sm" type="submit"><i class="bi bi-check2-circle"></i>Check-in Yap</button> }
+            </div>
+          </form>
+        }
+      </div>
+    }
+  </div>
+</div></section>

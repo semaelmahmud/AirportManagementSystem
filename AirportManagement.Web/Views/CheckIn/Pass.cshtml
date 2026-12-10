@@ -1,0 +1,20 @@
+@model LookupViewModel
+@{ ViewData["Title"] = "Biniş kartı"; var bp = Model.BoardingPass!; }
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Biniş kartı</div>
+  <h1>Biniş kartınız hazır</h1><p>Kartı PDF olarak indirin veya telefonunuzda gösterin. QR kod kapıda okutulur.</p></div></header>
+<section class="wrap"><div class="ci">
+  <div>
+    <div class="bp">
+      <div class="m"><div style="display:flex;justify-content:space-between;align-items:center"><span class="brand" style="gap:8px"><span class="mark" style="width:32px;height:32px"><i class="bi bi-airplane-fill"></i></span><b style="font-size:.95rem">Boarding Pass</b></span><span style="font-size:.8rem;opacity:.8">@bp.SeatClass</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><div><div class="big">@bp.DepartureCode</div><div class="k">@bp.DepartureCity</div></div><i class="bi bi-airplane" style="font-size:1.6rem;transform:rotate(90deg)"></i><div style="text-align:end"><div class="big">@bp.ArrivalCode</div><div class="k">@bp.ArrivalCity</div></div></div>
+        <div class="bpg"><div><div class="k">Yolcu</div><div class="v notr">@bp.PassengerName.ToUpper(new CultureInfo("tr-TR"))</div></div><div><div class="k">Uçuş</div><div class="v">@bp.FlightNumber</div></div><div><div class="k">Koltuk</div><div class="v">@bp.SeatNumber</div></div>
+          <div><div class="k">Kapı</div><div class="v">@(bp.GateNumber ?? "—")</div></div><div><div class="k">Biniş</div><div class="v" data-dt="@bp.BoardingTime.ToString("s")" data-fmt="hm"></div></div><div><div class="k">Grup</div><div class="v">@bp.BoardingGroup</div></div></div></div>
+      <div class="s"><i class="bi bi-qr-code" style="font-size:5.5rem;color:#0B1040"></i><b style="color:#0B1040" class="notr">@bp.BoardingPassNumber</b><span style="font-size:.75rem;color:var(--muted)">PNR @bp.PnrCode</span></div>
+    </div>
+    <div class="td-actions" style="margin-top:18px">
+      <a class="btn btn-p" asp-action="PassPdf" asp-route-boardingPassNumber="@bp.BoardingPassNumber"><i class="bi bi-file-earmark-pdf"></i>Biniş kartını indir (PDF)</a>
+      <a class="btn btn-o" asp-controller="Manage" asp-action="Index" asp-route-pnr="@bp.PnrCode"><i class="bi bi-journal-check"></i>Rezervasyonum</a>
+    </div>
+  </div>
+  <div class="box" style="padding:12px"><iframe class="pdf-frame" src="@Url.Action("PassPdf", new { boardingPassNumber = bp.BoardingPassNumber, inline = true })" title="Biniş kartı PDF"></iframe></div>
+</div></section>

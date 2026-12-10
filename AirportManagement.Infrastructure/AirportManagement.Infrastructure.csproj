@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    INFRASTRUCTURE KATMANI: SQL Server, EF Core, Identity ve dış servisler.
+    Veritabanına erişen TEK katman budur.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AirportManagement.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AirportManagement.Core\AirportManagement.Core.csproj" />
+    <ProjectReference Include="..\AirportManagement.Application\AirportManagement.Application.csproj" />
+  </ItemGroup>
+
+  <!-- Identity (UserManager), yapılandırma ve loglama altyapısı için ASP.NET Core paylaşılan çatısı -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- Gerçek referans veriler: OurAirports havalimanları ve TCMB kur dosyası (yedek) çıktı klasörüne kopyalanır -->
+  <ItemGroup>
+    <None Update="Data\Seed\Data\*.csv;Data\Seed\Data\*.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <!-- JWT üretimi (JsonWebTokenHandler) bu paketle gelir -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <!-- DevExpress Reporting: e-bilet, biniş kartı (gerçek QR kod) ve raporların PDF/Excel çıktısı -->
+    <PackageReference Include="DevExpress.Reporting.Core" />
+    <!-- Add-Migration / Update-Database komutları için (yalnızca geliştirme aracı) -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

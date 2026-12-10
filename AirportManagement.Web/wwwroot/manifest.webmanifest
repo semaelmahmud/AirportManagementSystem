@@ -1,0 +1,25 @@
+{
+  "name": "Airport Management · İstanbul Havalimanı",
+  "short_name": "Airport",
+  "description": "Uçuş arama, bilet satın alma, online check-in, biniş kartı, bagaj takibi ve canlı hava trafiği.",
+  "lang": "tr",
+  "dir": "auto",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050407",
+  "theme_color": "#0B0A12",
+  "categories": ["travel", "navigation"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Uçuş Ara", "url": "/flights", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Online Check-in", "url": "/checkin", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Rezervasyonum", "url": "/manage", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Bagaj Takibi", "url": "/baggage", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

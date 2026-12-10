@@ -1,0 +1,115 @@
+<UserControl x:Class="AirportManagement.Desktop.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dxc="http://schemas.devexpress.com/winfx/2008/xaml/charts"
+             xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+             xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors">
+    <UserControl.Resources>
+        <!-- KPI kartı şablonu -->
+        <Style x:Key="KpiValue" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Georgia" /><Setter Property="FontSize" Value="30" /><Setter Property="Foreground" Value="White" /><Setter Property="Margin" Value="0,6,0,0" />
+        </Style>
+        <Style x:Key="KpiLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" /><Setter Property="FontSize" Value="11.5" /><Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="{Binding Greeting}" Style="{StaticResource MutedText}" FontSize="14" />
+            <TextBlock Text="{Binding Error}" Foreground="#FCA5A5" Margin="0,6,0,0" />
+
+            <!-- KPI kartları -->
+            <UniformGrid Columns="6" Margin="0,14,0,0">
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0"><StackPanel><TextBlock Text="BUGÜNKÜ UÇUŞ" Style="{StaticResource KpiLabel}" /><TextBlock Text="{Binding Data.TodayFlights}" Style="{StaticResource KpiValue}" /></StackPanel></Border>
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0"><StackPanel><TextBlock Text="AKTİF UÇUŞ" Style="{StaticResource KpiLabel}" /><TextBlock Text="{Binding Data.ActiveFlights}" Style="{StaticResource KpiValue}" /></StackPanel></Border>
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0"><StackPanel><TextBlock Text="GECİKMELİ" Style="{StaticResource KpiLabel}" /><TextBlock Text="{Binding Data.DelayedFlights}" Style="{StaticResource KpiValue}" Foreground="{StaticResource Gold}" /></StackPanel></Border>
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0"><StackPanel><TextBlock Text="YOLCU" Style="{StaticResource KpiLabel}" /><TextBlock Text="{Binding Data.TotalPassengers, StringFormat=N0}" Style="{StaticResource KpiValue}" /></StackPanel></Border>
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0"><StackPanel><TextBlock Text="BUGÜNKÜ GELİR (₺)" Style="{StaticResource KpiLabel}" /><TextBlock Text="{Binding Data.TodayRevenue, StringFormat=N0}" Style="{StaticResource KpiValue}" /></StackPanel></Border>
+                <Border Style="{StaticResource CardBorder}"><StackPanel><TextBlock Text="BU AY GELİR (₺)" Style="{StaticResource KpiLabel}" /><TextBlock Text="{Binding Data.MonthRevenue, StringFormat=N0}" Style="{StaticResource KpiValue}" /></StackPanel></Border>
+            </UniformGrid>
+
+            <!-- Grafikler (DevExpress ChartControl) -->
+            <Grid Margin="0,14,0,0" Height="300">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.4*" /><ColumnDefinition Width="1*" /><ColumnDefinition Width="1*" /></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Son 7 gün yolcu" Foreground="White" FontWeight="SemiBold" />
+                        <dxc:ChartControl Background="Transparent" BorderThickness="0" ToolTipEnabled="True">
+                            <dxc:XYDiagram2D>
+                                <dxc:AreaSeries2D DataSource="{Binding Data.PassengersLast7Days}" ArgumentDataMember="Label" ValueDataMember="Value" Brush="#7C3AED" Transparency="0.35" />
+                            </dxc:XYDiagram2D>
+                        </dxc:ChartControl>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Uçuş durumları" Foreground="White" FontWeight="SemiBold" />
+                        <dxc:ChartControl Background="Transparent" BorderThickness="0" ToolTipEnabled="True">
+                            <dxc:ChartControl.Legends><dxc:Legend HorizontalPosition="Right" VerticalPosition="Center" /></dxc:ChartControl.Legends>
+                            <dxc:SimpleDiagram2D>
+                                <dxc:PieSeries2D DataSource="{Binding Data.FlightStatusBreakdown}" ArgumentDataMember="Label" ValueDataMember="Value" HoleRadiusPercent="55" LabelsVisibility="False" />
+                            </dxc:SimpleDiagram2D>
+                        </dxc:ChartControl>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Aylık gelir (₺)" Foreground="White" FontWeight="SemiBold" />
+                        <dxc:ChartControl Background="Transparent" BorderThickness="0" ToolTipEnabled="True">
+                            <dxc:XYDiagram2D>
+                                <dxc:BarSideBySideSeries2D DataSource="{Binding Data.MonthlyRevenue}" ArgumentDataMember="Label" ValueDataMember="Value" Brush="#FFC531" />
+                            </dxc:XYDiagram2D>
+                        </dxc:ChartControl>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- Yaklaşan uçuşlar + son bildirimler -->
+            <Grid Margin="0,14,0,0" Height="330">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.6*" /><ColumnDefinition Width="1*" /></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Yaklaşan uçuşlar" Foreground="White" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <dxg:GridControl ItemsSource="{Binding Data.UpcomingFlights}" AutoGenerateColumns="None">
+                            <dxg:GridControl.Columns>
+                                <dxg:GridColumn FieldName="FlightNumber" Header="Uçuş" Width="80" />
+                                <dxg:GridColumn FieldName="DepartureAirportCode" Header="Kalkış" Width="70" />
+                                <dxg:GridColumn FieldName="ArrivalCity" Header="Varış" />
+                                <dxg:GridColumn FieldName="ScheduledDeparture" Header="Saat" Width="120">
+                                    <dxg:GridColumn.EditSettings><dxe:DateEditSettings DisplayFormat="dd.MM HH:mm" /></dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="GateNumber" Header="Kapı" Width="60" />
+                                <dxg:GridColumn FieldName="Status" Header="Durum" Width="100" />
+                            </dxg:GridControl.Columns>
+                            <dxg:GridControl.View><dxg:TableView AllowEditing="False" ShowGroupPanel="False" AutoWidth="True" ShowIndicator="False" /></dxg:GridControl.View>
+                        </dxg:GridControl>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Son bildirimler" Foreground="White" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Data.RecentNotifications}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,8">
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding CreatedAt, StringFormat='dd.MM HH:mm'}" Foreground="{StaticResource Muted}" FontSize="11" />
+                                                    <TextBlock Text="{Binding Title}" Foreground="{StaticResource Gold}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Message}" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+

@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="AirportManagement.Core/AirportManagement.Core.csproj" />
+  <Project Path="AirportManagement.Application/AirportManagement.Application.csproj" />
+  <Project Path="AirportManagement.Infrastructure/AirportManagement.Infrastructure.csproj" />
+  <Project Path="AirportManagement.ApiEndpoints/AirportManagement.ApiEndpoints.csproj" />
+  <Project Path="AirportManagement.API/AirportManagement.API.csproj" />
+  <Project Path="AirportManagement.Web/AirportManagement.Web.csproj" />
+  <Project Path="AirportManagement.Desktop/AirportManagement.Desktop.csproj" />
+  <Project Path="AirportManagement.Tests/AirportManagement.Tests.csproj" />
+</Solution>

@@ -1,0 +1,9 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Hata"; var code = ViewData["Code"] as int?; }
+<section class="auth-page"><div class="auth-card box" style="text-align:center">
+  <span class="mark" style="margin:0 auto"><i class="bi bi-exclamation-triangle"></i></span>
+  <h1 style="margin-top:14px">@(code == 404 ? "Sayfa bulunamadı" : "Bir sorun oluştu")</h1>
+  <p class="lead" style="margin:8px auto 20px">@(code == 404 ? "Aradığınız sayfa taşınmış veya kaldırılmış olabilir." : "İsteğiniz işlenirken beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.")</p>
+  @if (Model?.ShowRequestId == true) { <p class="muted notr" style="font-size:.75rem">İstek: @Model.RequestId</p> }
+  <a class="btn btn-p" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+</div></section>

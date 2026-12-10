@@ -1,0 +1,28 @@
+@model PaymentViewModel
+@{ ViewData["Title"] = "Biletiniz hazır"; }
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Biletiniz</div>
+  <h1>İyi yolculuklar! ✦</h1><p>Ödemeniz alındı ve biletiniz kesildi. E-biletinizi PDF olarak indirebilirsiniz.</p>
+  <partial name="_Steps" model="3" /></div></header>
+
+<section class="wrap" style="padding:0 0 80px">
+  @foreach (var r in Model.Reservations)
+  {
+    <div class="box ticket-done">
+      <div class="td-head"><div><span class="eyebrow">PNR</span><div class="pnr-big">@r.PnrCode</div></div>
+        <span class="st st-@(r.Status == ReservationStatus.Confirmed ? "Scheduled" : "Delayed")">@(r.Status == ReservationStatus.Confirmed ? "Onaylandı" : r.Status == ReservationStatus.Pending ? "Ödeme bekliyor" : r.Status.ToString())</span></div>
+      <div class="td-route"><div><b>@r.Route</b><span class="sub">@r.FlightNumber · <span data-dt="@r.ScheduledDeparture.ToString("s")" data-fmt="dm"></span></span></div>
+        <div style="text-align:end"><small class="muted">Ödenen</small><b data-try="@r.PaidAmount.ToString(CultureInfo.InvariantCulture)"></b></div></div>
+      <table class="stack"><thead><tr><th>Yolcu</th><th>Bilet No</th><th>Koltuk</th><th>Sınıf</th><th>Durum</th></tr></thead><tbody>
+        @foreach (var t in r.Tickets)
+        {
+          <tr><td data-l="Yolcu">@t.PassengerName</td><td data-l="Bilet No" class="notr">@t.TicketNumber</td><td data-l="Koltuk">@(t.SeatNumber ?? "Check-in'de")</td><td data-l="Sınıf">@t.SeatClass</td><td data-l="Durum">@(t.Status == TicketStatus.Issued ? "Kesildi" : t.Status.ToString())</td></tr>
+        }
+      </tbody></table>
+      <div class="td-actions">
+        <a class="btn btn-p" asp-action="ETicket" asp-route-pnr="@r.PnrCode"><i class="bi bi-file-earmark-pdf"></i>E-bileti indir (PDF)</a>
+        <a class="btn btn-o" asp-controller="CheckIn" asp-action="Index" asp-route-pnr="@r.PnrCode" asp-route-lastName="@r.PassengerName.Split(' ').Last()"><i class="bi bi-qr-code"></i>Online check-in</a>
+        <a class="btn btn-o" asp-controller="Account" asp-action="Index"><i class="bi bi-journal-check"></i>Rezervasyonlarım</a>
+      </div>
+    </div>
+  }
+</section>

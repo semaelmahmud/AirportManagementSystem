@@ -1,0 +1,70 @@
+@model GridPageViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var cfg = System.Text.Json.JsonSerializer.Serialize(new { columns = Model.Columns.Select(c => new { field = c.Field, caption = c.Caption, type = c.Type, format = c.Format, width = c.Width }), data = Model.Data, keyField = Model.KeyField, flightActions = Model.FlightActions, kind = Model.Kind },
+        new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+}
+<div class="adm">
+  <partial name="_AdminNav" />
+  <div class="main">
+    <div class="topb"><div><h1><i class="bi @Model.Icon" style="color:var(--gold)"></i> @Model.Title</h1><p>@Model.Description</p></div>
+      @if (Model.FlightActions)
+      {
+        <form method="get" class="date-pick"><input class="inp sm" type="date" name="date" value="@(Context.Request.Query["date"].FirstOrDefault() ?? DateTime.Today.ToString("yyyy-MM-dd"))" onchange="this.form.submit()" /></form>
+      }
+    </div>
+    @if (ViewData["Stats"] is ActivityStatsDto st)
+    {
+      <div class="kpis">
+        <div class="kpi hl"><div class="ki"><i class="bi bi-eye"></i></div><div class="kl">Bugünkü ziyaret</div><div class="kv" data-num="@st.VisitsToday"></div><div class="kd">@st.UniqueVisitorsToday tekil ziyaretçi</div></div>
+        <div class="kpi"><div class="ki"><i class="bi bi-box-arrow-in-right"></i></div><div class="kl">Giriş</div><div class="kv" data-num="@st.LoginsToday"></div><div class="kd">bugün</div></div>
+        <div class="kpi"><div class="ki"><i class="bi bi-shield-exclamation"></i></div><div class="kl">Hatalı giriş</div><div class="kv" data-num="@st.FailedLoginsToday"></div><div class="kd">bugün</div></div>
+        <div class="kpi"><div class="ki"><i class="bi bi-person-plus"></i></div><div class="kl">Yeni kayıt</div><div class="kv" data-num="@st.RegistrationsToday"></div><div class="kd">bugün</div></div>
+        <div class="kpi"><div class="ki"><i class="bi bi-graph-up"></i></div><div class="kl">7 gün</div><div class="kv" data-num="@st.VisitsLast7Days.Sum(p => p.Value)"></div><div class="kd">ziyaret</div></div>
+      </div>
+    }
+    @if (Model.Error is not null) { <div class="alert"><i class="bi bi-exclamation-triangle"></i><span>@Model.Error</span></div> }
+    else { <div class="pnl grid-pnl"><div id="grid"></div></div> }
+  </div>
+</div>
+<script type="application/json" id="grid-data">@Html.Raw(cfg)</script>
+@if (Model.FlightActions)
+{
+  <div class="ov" id="statusOv" role="dialog" aria-modal="true"><div class="modal amod">
+    <div class="mh"><h3>Uçuş durumu</h3><button class="x" data-close aria-label="Kapat"><i class="bi bi-x-lg"></i></button></div>
+    <form method="post" id="statusForm" class="af on">
+      @Html.AntiForgeryToken()
+      <p class="lead" id="stFlight"></p>
+      <label class="lbl" for="stStatus">Durum</label>
+      <select class="inp" id="stStatus" name="status">
+        <option value="Scheduled">Zamanında</option><option value="Boarding">Biniş başladı</option><option value="Delayed">Gecikmeli</option>
+        <option value="Departed">Kalktı</option><option value="Arrived">İndi</option><option value="Cancelled">İptal</option>
+      </select>
+      <label class="lbl" for="stDelay">Gecikme (dk)</label><input class="inp" id="stDelay" name="delayMinutes" type="number" min="0" max="1440" />
+      <label class="lbl" for="stReason">Açıklama</label><input class="inp" id="stReason" name="reason" maxlength="200" />
+      <p class="muted" style="font-size:.8rem">Gecikme ve iptalde bilet sahibi yolculara otomatik bildirim gönderilir; iptalde ödemeler iade edilir.</p>
+      <button class="btn btn-p wide" type="submit"><i class="bi bi-check2"></i>Kaydet</button>
+    </form>
+  </div></div>
+}
+
+@if (Model.Kind == "feedback")
+{
+  <div class="ov" id="fbOv" role="dialog" aria-modal="true"><div class="modal amod">
+    <div class="mh"><h3>Başvuruyu yanıtla</h3><button class="x" data-close aria-label="Kapat"><i class="bi bi-x-lg"></i></button></div>
+    <form method="post" id="fbForm" class="af on">
+      @Html.AntiForgeryToken()
+      <p class="lead" id="fbTitle"></p>
+      <div class="fb-msg" id="fbMsg"></div>
+      <label class="lbl" for="fbStatus">Durum</label>
+      <select class="inp" id="fbStatus" name="status"><option value="New">Yeni</option><option value="InProgress">İnceleniyor</option><option value="Resolved">Çözüldü</option><option value="Closed">Kapatıldı</option></select>
+      <label class="lbl" for="fbResponse">Yanıt (başvuru sahibi takip sayfasında görür)</label>
+      <textarea class="inp" id="fbResponse" name="response" rows="5" maxlength="4000"></textarea>
+      <button class="btn btn-p wide" type="submit"><i class="bi bi-send"></i>Kaydet</button>
+    </form>
+  </div></div>
+}
+@if (Model.Kind == "reviews")
+{
+  <form method="post" id="rvForm" hidden>@Html.AntiForgeryToken()<input type="hidden" name="status" id="rvStatus" /><input type="hidden" name="note" id="rvNote" /></form>
+}

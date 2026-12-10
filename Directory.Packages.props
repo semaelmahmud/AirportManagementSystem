@@ -1,0 +1,66 @@
+<Project>
+  <!--
+    Central Package Management (CPM):
+    Tüm NuGet paket sürümleri YALNIZCA bu dosyada yazılır.
+    .csproj dosyalarında sadece paket adı bulunur (Version yazılmaz).
+    Böylece iki projenin aynı paketin farklı sürümlerini kullanması imkânsız hale gelir.
+
+    KURALLAR
+    - Microsoft paketleri: 10.0.* -> .NET 10 serisinin en güncel yaması (11.x'e asla geçmez)
+    - DevExpress / DevExtreme: 26.1.7 (bilgisayarda kurulu sürümle birebir aynı)
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="Microsoft - EF Core ve Identity (.NET 10)">
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.*" />
+  </ItemGroup>
+
+  <ItemGroup Label="Microsoft - ASP.NET Core ve Extensions (.NET 10)">
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.*" />
+  </ItemGroup>
+
+  <ItemGroup Label="Ucuncu parti">
+    <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.1" />
+    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="DevExpress WPF 26.1.7">
+    <PackageVersion Include="DevExpress.Mvvm" Version="26.1.7" />
+    <PackageVersion Include="DevExpress.Wpf.Core" Version="26.1.7" />
+    <PackageVersion Include="DevExpress.Wpf.Grid" Version="26.1.7" />
+    <PackageVersion Include="DevExpress.Wpf.Ribbon" Version="26.1.7" />
+    <PackageVersion Include="DevExpress.Wpf.Charts" Version="26.1.7" />
+    <PackageVersion Include="DevExpress.Wpf.LayoutControl" Version="26.1.7" />
+    <PackageVersion Include="DevExpress.Wpf.Accordion" Version="26.1.7" />
+    <PackageVersion Include="DevExpress.Wpf.Controls" Version="26.1.7" />
+    <PackageVersion Include="DevExpress.Wpf.Scheduling" Version="26.1.7" />
+    <PackageVersion Include="DevExpress.Wpf.Reporting" Version="26.1.7" />
+    <PackageVersion Include="DevExpress.Wpf.Themes.Win11Dark" Version="26.1.7" />
+    <!-- Sunucu tarafı rapor/PDF üretimi (API: e-bilet, biniş kartı, rapor dışa aktarma) -->
+    <PackageVersion Include="DevExpress.Reporting.Core" Version="26.1.7" />
+  </ItemGroup>
+
+  <ItemGroup Label="DevExtreme / DevExpress Web 26.1.7">
+    <PackageVersion Include="DevExtreme.AspNet.Core" Version="26.1.7" />
+    <PackageVersion Include="DevExtreme.AspNet.Data" Version="5.1.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Test (xUnit)">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.*" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.*" />
+    <PackageVersion Include="coverlet.collector" Version="6.0.*" />
+  </ItemGroup>
+</Project>

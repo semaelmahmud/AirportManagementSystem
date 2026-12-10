@@ -1,0 +1,57 @@
+@model AccountViewModel
+@{ ViewData["Title"] = "Hesabım"; var p = Model.Profile; }
+<header class="phead"><div class="wrap"><div class="crumb"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a> / Hesabım</div>
+  <h1>Merhaba, <span class="notr">@(p?.FirstName ?? User.Identity?.Name)</span> ✦</h1><p>Rezervasyonlarınız, biletleriniz ve kişisel verileriniz.</p></div></header>
+<section class="wrap" style="padding:0 0 80px"><div class="acc-grid">
+  <div>
+    <div class="box">
+      <div class="ph"><h3>Rezervasyonlarım</h3><a class="btn btn-p btn-sm" asp-controller="Flights" asp-action="Index"><i class="bi bi-search"></i>Uçuş Ara</a></div>
+      @if (Model.Reservations.Count == 0)
+      {
+        <div class="empty" style="min-height:180px"><div><i class="bi bi-journal"></i><h3 style="margin:10px 0 4px">Henüz rezervasyonunuz yok. Uçuş arayarak başlayın.</h3></div></div>
+      }
+      @foreach (var r in Model.Reservations.OrderByDescending(r => r.ScheduledDeparture))
+      {
+        <div class="tk-row">
+          <div><small class="muted">PNR</small><b class="pnr">@r.PnrCode</b></div>
+          <div><b>@r.FlightNumber · @r.Route</b><span class="sub" data-dt="@r.ScheduledDeparture.ToString("s")" data-fmt="dm"></span></div>
+          <div><b data-try="@r.TotalAmount.ToString(CultureInfo.InvariantCulture)"></b><span class="sub">@r.TicketCount bilet</span></div>
+          <div class="tk-act">
+            <span class="st st-@(r.Status switch { ReservationStatus.Confirmed => "Scheduled", ReservationStatus.Pending => "Delayed", ReservationStatus.Cancelled => "Cancelled", _ => "Arrived" })">@(r.Status switch { ReservationStatus.Confirmed => "Onaylandı", ReservationStatus.Pending => "Ödeme bekliyor", ReservationStatus.Cancelled => "İptal", _ => "Tamamlandı" })</span>
+            @if (r.Status == ReservationStatus.Pending) { <a class="btn btn-p btn-sm" asp-controller="Booking" asp-action="Pay" asp-route-pnrs="@r.PnrCode">Öde</a> }
+            @if (r.Status != ReservationStatus.Cancelled) { <a class="btn btn-o btn-sm" asp-controller="Booking" asp-action="ETicket" asp-route-pnr="@r.PnrCode" title="E-bilet PDF"><i class="bi bi-file-earmark-pdf"></i>PDF</a> }
+            @if (r.Status is ReservationStatus.Pending or ReservationStatus.Confirmed && r.ScheduledDeparture > DateTime.Now.AddHours(2))
+            {
+              <form method="post" asp-controller="Booking" asp-action="Cancel" asp-route-id="@r.Id" onsubmit="return confirm(amsT('Rezervasyonu iptal etmek istediğinize emin misiniz?'))">@Html.AntiForgeryToken()<button class="btn btn-g btn-sm" type="submit">İptal</button></form>
+            }
+          </div>
+        </div>
+      }
+    </div>
+    <div class="box" style="margin-top:20px">
+      <h3>Biletlerim</h3>
+      @foreach (var t in Model.Tickets.OrderByDescending(t => t.ScheduledDeparture))
+      {
+        <div class="tk-row">
+          <div><small class="muted">Bilet</small><b class="notr">@t.TicketNumber</b></div>
+          <div><b>@t.FlightNumber · @t.Route</b><span class="sub" data-dt="@t.ScheduledDeparture.ToString("s")" data-fmt="dm"></span></div>
+          <div><small class="muted">Koltuk</small><b>@(t.SeatNumber ?? "—")</b></div>
+          <div class="tk-act">@if (t.IsCheckedIn) { <span class="st st-Boarding">Check-in yapıldı</span> } else if (t.Status == TicketStatus.Issued) { <a class="btn btn-o btn-sm" asp-controller="CheckIn" asp-action="Index" asp-route-pnr="@t.PnrCode" asp-route-lastName="@(p?.LastName)"><i class="bi bi-qr-code"></i>Check-in</a> } else { <span class="st st-Planned">@t.Status</span> }</div>
+        </div>
+      }
+      @if (Model.Tickets.Count == 0) { <p class="muted">Henüz biletiniz yok.</p> }
+    </div>
+  </div>
+  <aside>
+    <div class="box">
+      <h3>Profil</h3>
+      @if (p is not null)
+      {
+        <div class="bsum one"><div><small>Ad soyad</small><b class="notr">@p.FirstName @p.LastName</b></div><div><small>E-posta</small><b class="notr">@p.Email</b></div>
+          <div><small>Pasaport</small><b class="notr">@p.PassportNumber</b></div><div><small>Uyruk</small><b>@p.Nationality</b></div></div>
+      }
+      <a class="btn btn-o wide" asp-action="Export"><i class="bi bi-file-earmark-arrow-down"></i>Verilerimi indir (KVKK)</a>
+      <p class="muted" style="font-size:.78rem;margin-top:10px">KVKK md. 11 kapsamında sistemde tutulan tüm kişisel verilerinizi JSON olarak indirebilirsiniz.</p>
+    </div>
+  </aside>
+</div></section>

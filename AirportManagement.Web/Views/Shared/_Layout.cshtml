@@ -1,0 +1,123 @@
+@using System.Security.Claims
+@using AirportManagement.Core.Constants
+@{
+    var title = ViewData["Title"] as string;
+    var isHome = (string?)ViewContext.RouteData.Values["controller"] == "Home" && (string?)ViewContext.RouteData.Values["action"] == "Index";
+    var isAdmin = (string?)ViewContext.RouteData.Values["controller"] == "Admin";
+    var user = User.Identity?.IsAuthenticated == true ? User : null;
+    var roles = user?.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList() ?? [];
+    var isStaff = roles.Any(r => r != Roles.Passenger);
+    var name = user?.Identity?.Name ?? "";
+    var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpper(w[0], new CultureInfo("tr-TR"))));
+    var roleName = roles.FirstOrDefault() switch
+    {
+        Roles.Administrator => "Sistem Yöneticisi", Roles.AirportManager => "Havalimanı Müdürü", Roles.CheckInOfficer => "Check-in Görevlisi",
+        Roles.BaggageOfficer => "Bagaj Görevlisi", Roles.SecurityOfficer => "Güvenlik Görevlisi", Roles.HRManager => "İK Yöneticisi",
+        Roles.FinanceOfficer => "Finans Görevlisi", Roles.Passenger => "Yolcu", _ => ""
+    };
+    string Act(string c) => (string?)ViewContext.RouteData.Values["controller"] == c ? "act" : "";
+}
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="İstanbul Havalimanı — uçuş arama, bilet, online check-in, biniş kartı ve bagaj takibi." />
+    <title>@(string.IsNullOrEmpty(title) ? "Airport Management" : title + " · Airport Management")</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='22' width='100' height='100' fill='%237C3AED'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%23FFC531'>✈</text></svg>" />
+    <!-- Uygulama olarak yükleme (PWA): telefon ve bilgisayara kurulabilir -->
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    <meta name="theme-color" content="#0B0A12" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Airport" />
+    <link rel="apple-touch-icon" href="~/icons/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    @if (isAdmin)
+    {
+        <link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/26.1.7/css/dx.fluent.blue.dark.css" />
+    }
+    <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="@(isHome ? "" : "page") @(isAdmin ? "in-admin" : "")" data-api="@ViewData["ApiBase"]">
+<nav class="nav @(isHome ? "" : "solid") @(isAdmin ? "admin" : "")" id="nav">
+  <div class="wrap">
+    <a class="brand" asp-controller="Home" asp-action="Index"><span class="mark"><i class="bi bi-airplane-fill"></i></span><span><b>Airport Management</b><small>LUXURY AIR HUB</small></span></a>
+    <button class="burger" id="burger" aria-label="Menü"><i class="bi bi-list"></i></button>
+    <div class="links">
+      <a asp-controller="Home" asp-action="Index" class="@(isHome ? "act" : "")">Ana Sayfa</a>
+      <a asp-controller="Flights" asp-action="Index" class="@Act("Flights")@Act("Booking")">Uçuşlar & Rezervasyon</a>
+      <a asp-controller="Manage" asp-action="Index" class="@Act("Manage")">Rezervasyonum</a>
+      <a asp-controller="CheckIn" asp-action="Index" class="@Act("CheckIn")">Check-in</a>
+      <a asp-controller="Baggage" asp-action="Index" class="@Act("Baggage")">Bagaj Takibi</a>
+      @if (isStaff) { <a asp-controller="Admin" asp-action="Index" class="@Act("Admin")">Yönetim</a> }
+    </div>
+    <div class="tools">
+      <button class="pbtn install-btn" id="installBtn" hidden title="Uygulamayı yükle"><i class="bi bi-download"></i><span>Uygulama</span></button>
+      <div class="pick"><button class="pbtn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-label="Dil"></button><div class="pmenu" id="langMenu" role="menu"></div></div>
+      <div class="pick"><button class="pbtn" id="curBtn" aria-haspopup="true" aria-expanded="false" aria-label="Para birimi"></button><div class="pmenu pm-cur" id="curMenu" role="menu"></div></div>
+      @if (user is null)
+      {
+        <span id="authBtns"><a class="btn btn-g btn-sm" asp-controller="Account" asp-action="Login">Giriş</a><a class="btn btn-p btn-sm" asp-controller="Account" asp-action="Register">Kayıt Ol</a></span>
+      }
+      else
+      {
+        <div class="ume" id="ume"><button class="uchip" id="uchip" aria-haspopup="true" aria-expanded="false"><span class="av sm">@initials</span><span class="unm"><b class="notr">@name</b><small>@roleName</small></span><i class="bi bi-chevron-down"></i></button>
+          <div class="umenu" role="menu">
+            @if (isStaff)
+            {
+              <a asp-controller="Admin" asp-action="Index" role="menuitem"><i class="bi bi-grid-1x2"></i>Yönetim paneli</a>
+            }
+            else
+            {
+              <a asp-controller="Account" asp-action="Index" role="menuitem"><i class="bi bi-journal-check"></i>Rezervasyonlarım</a>
+              <a asp-controller="Account" asp-action="Export" role="menuitem"><i class="bi bi-file-earmark-arrow-down"></i>Verilerimi indir (KVKK)</a>
+            }
+            <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" id="umOut" role="menuitem"><i class="bi bi-box-arrow-right"></i>Çıkış yap</button></form>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</nav>
+
+<main>
+    @RenderBody()
+</main>
+
+@if (!isAdmin)
+{
+<footer><div class="wrap"><div class="fgrid">
+  <div><a class="brand" asp-controller="Home" asp-action="Index"><span class="mark"><i class="bi bi-airplane-fill"></i></span><span><b>Airport Management</b><small>LUXURY AIR HUB</small></span></a><p style="margin:16px 0 0">Yolculuğun her adımını tek bir zarif platformda yöneten havalimanı otomasyon sistemi.</p>
+    <div class="soc"><a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a><a href="#" aria-label="X"><i class="bi bi-twitter-x"></i></a><a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a></div></div>
+  <div><h4>Yolcu</h4><a asp-controller="Flights" asp-action="Index">Uçuş Ara</a><a asp-controller="Manage" asp-action="Index">Rezervasyonum</a><a asp-controller="CheckIn" asp-action="Index">Online Check-in</a><a asp-controller="Baggage" asp-action="Index">Bagaj Takibi</a></div>
+  <div><h4>Kurumsal</h4><a asp-controller="Home" asp-action="About">Hakkımızda</a><a asp-controller="Home" asp-action="Contact">İletişim</a><a asp-controller="Reviews" asp-action="Index">Değerlendirmeler</a><a asp-controller="Feedback" asp-action="Index">Öneri & Şikayet</a><a href="#" data-toast="Kayıp eşya ofisi: Terminal 1 · Varış katı · 7/24 açık.">Kayıp Eşya</a><a asp-controller="Account" asp-action="StaffLogin"><i class="bi bi-shield-lock"></i> Personel / Yönetim Girişi</a></div>
+  <div><h4>Uygulama</h4><p style="margin:0 0 10px">Telefonunuza veya bilgisayarınıza yükleyin; uçuşlarınız bir dokunuş uzağınızda.</p><button class="btn btn-p btn-sm" type="button" data-install><i class="bi bi-phone"></i>Uygulamayı yükle</button></div>
+  <div><h4>Bülten</h4><p style="margin:0">Kampanya ve duyurulardan haberdar olun.</p><form class="nl" onsubmit="event.preventDefault();amsToast('Bültene abone oldunuz. Teşekkürler!','bi-envelope-heart');this.reset()"><input type="email" placeholder="E-posta adresiniz" aria-label="E-posta" required><button class="btn btn-p btn-sm" type="submit">Abone ol</button></form></div>
+</div><div class="fbot"><span>© 2026 Airport Management System</span><span>Canlı uçuş verisi: OpenSky Network · Havalimanı verisi: OurAirports · Döviz kurları: TCMB</span></div><p class="demo-note">Bu bir eğitim projesidir. Havayolu adları gerçektir; tarife, sefer numarası ve fiyatlar ise piyasa seviyelerine göre üretilmiş örnek verilerdir ve ilgili havayollarının resmî tarifesi değildir.</p></div></footer>
+}
+
+@if (!isAdmin) { <partial name="_Assistant" /> }
+<div class="toasts" id="toasts" aria-live="polite"></div>
+@if (TempData["toast"] is string msg)
+{
+    <span id="serverToast" hidden data-msg="@msg" data-icon="@TempData["toastIcon"]"></span>
+}
+
+@if (isAdmin)
+{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn3.devexpress.com/jslib/26.1.7/js/dx.all.js"></script>
+}
+<script src="~/js/i18n-dict.js" asp-append-version="true"></script>
+<script src="~/js/i18n-extra.js" asp-append-version="true"></script>
+<script src="~/js/ams.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

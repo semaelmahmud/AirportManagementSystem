@@ -1,0 +1,40 @@
+<UserControl x:Class="AirportManagement.Desktop.Views.GridModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+             xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core">
+    <DockPanel>
+        <!-- Başlık + işlem düğmeleri -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <ItemsControl ItemsSource="{Binding Actions}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource PrimaryButton}" Content="{Binding Caption}"
+                                    Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Style="{StaticResource GhostButton}" Click="OnExportExcel"><TextBlock Text="⇩  Excel" /></Button>
+                <Button Style="{StaticResource GhostButton}" Click="OnPrint" Margin="0"><TextBlock Text="🖨  Yazdır" /></Button>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MutedText}" FontSize="13.5" />
+                <TextBlock Text="{Binding Status}" Foreground="{StaticResource Gold}" FontSize="12" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- DevExpress tablo: arama paneli, otomatik filtre satırı, gruplama paneli, sütun seçici -->
+        <dx:LoadingDecorator IsSplashScreenShown="{Binding IsBusy}" OwnerLock="LoadingContent">
+            <dxg:GridControl x:Name="Grid" ItemsSource="{Binding Table}" AutoGenerateColumns="RebuildSchema" EnableSmartColumnsGeneration="True"
+                             SelectedItem="{Binding SelectedRow, Mode=TwoWay}" AutoGeneratingColumn="OnAutoGeneratingColumn">
+                <dxg:GridControl.View>
+                    <dxg:TableView x:Name="View" AllowEditing="False" ShowSearchPanelMode="Always" SearchPanelNullText="Ara (tüm sütunlarda)…"
+                                   ShowAutoFilterRow="True" ShowGroupPanel="True" AutoWidth="False" BestFitModeOnSourceChange="VisibleRows"
+                                   NavigationStyle="Row" ShowTotalSummary="True" AllowColumnFiltering="True" />
+                </dxg:GridControl.View>
+            </dxg:GridControl>
+        </dx:LoadingDecorator>
+    </DockPanel>
+</UserControl>

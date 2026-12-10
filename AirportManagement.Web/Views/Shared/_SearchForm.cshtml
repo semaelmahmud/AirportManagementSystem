@@ -1,0 +1,25 @@
+@model FlightSearchViewModel
+@* Uçuş arama formu (ana sayfa ve sonuç sayfası). Havalimanları API'den otomatik tamamlanır. *@
+<form class="search" id="searchForm" method="get" asp-controller="Flights" asp-action="Index">
+  <div class="stabs">
+    <div class="seg" data-radio="cabinInput">
+      <button type="button" class="@(Model.Cabin == SeatClass.Economy ? "on" : "")" data-value="Economy">Ekonomi</button>
+      <button type="button" class="@(Model.Cabin == SeatClass.Business ? "on" : "")" data-value="Business">Business</button>
+      <button type="button" class="@(Model.Cabin == SeatClass.First ? "on" : "")" data-value="First">First</button>
+    </div>
+    <span class="dsrc" style="margin:0"><i class="bi bi-globe2"></i><span>3.245 havalimanı · 233 ülke · İstanbul aktarmalı her rota</span></span>
+  </div>
+  <input type="hidden" name="cabin" id="cabinInput" value="@Model.Cabin" />
+  <input type="hidden" name="from" id="fromCode" value="@Model.From" />
+  <input type="hidden" name="to" id="toCode" value="@Model.To" />
+  <input type="hidden" name="fromLabel" id="fromLabel" value="@Model.FromLabel" />
+  <input type="hidden" name="toLabel" id="toLabel" value="@Model.ToLabel" />
+  <div class="sgrid sgrid-web">
+    <div class="fld"><i class="bi bi-airplane"></i><div><label for="from">Nereden</label><input id="from" data-ac="fromCode" data-label="fromLabel" value="@(Model.FromLabel ?? "İstanbul (IST)")" spellcheck="false" placeholder="Şehir veya havalimanı"></div></div>
+    <button type="button" class="swap" id="swap" aria-label="Yer değiştir"><i class="bi bi-arrow-left-right"></i></button>
+    <div class="fld"><i class="bi bi-geo-alt"></i><div><label for="to">Nereye</label><input id="to" data-ac="toCode" data-label="toLabel" value="@Model.ToLabel" spellcheck="false" placeholder="Şehir veya havalimanı"></div></div>
+    <div class="fld"><i class="bi bi-calendar3"></i><div><label for="d1">Gidiş</label><input id="d1" name="date" type="date" value="@Model.Date.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddDays(14).ToString("yyyy-MM-dd")"></div></div>
+    <div class="fld"><i class="bi bi-people"></i><div><label>Yolcu</label><span class="fixed">1 Yetişkin</span></div></div>
+    <button class="btn btn-p wide" type="submit"><i class="bi bi-search"></i>Uçuş Ara</button>
+  </div>
+</form>

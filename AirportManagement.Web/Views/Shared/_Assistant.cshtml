@@ -1,0 +1,11 @@
+@* Yardım asistanı (yapay zekâ) — tüm sayfalarda sağ altta *@
+<button class="ai-fab" id="aiFab" aria-label="Yardım asistanı" aria-expanded="false"><i class="bi bi-stars"></i><span>Yardım</span></button>
+<section class="ai-panel" id="aiPanel" role="dialog" aria-label="Yardım asistanı" hidden>
+  <header><span class="mark sm"><i class="bi bi-stars"></i></span><div><b>Yardım asistanı</b><small id="aiSrc">Yapay zekâ destekli · 7/24</small></div><button class="x" id="aiClose" aria-label="Kapat"><i class="bi bi-x-lg"></i></button></header>
+  <div class="ai-log" id="aiLog" aria-live="polite">
+    <div class="msg bot">Merhaba! Ben havalimanı yardım asistanıyım. Bilet, check-in, bagaj, uçuş durumu veya iptal hakkında sorabilirsiniz.</div>
+  </div>
+  <div class="ai-sugs" id="aiSugs"><button>Check-in ne zaman açılır?</button><button>Bagaj hakkım ne kadar?</button><button>Biletimi nasıl iptal ederim?</button></div>
+  <form id="aiForm" autocomplete="off"><input id="aiInput" maxlength="1500" placeholder="Sorunuzu yazın…" aria-label="Mesaj" /><button class="btn btn-p btn-sm" type="submit" aria-label="Gönder"><i class="bi bi-send"></i></button></form>
+  <p class="ai-note">Asistan kart veya parola bilgisi istemez. Önemli konularda çağrı merkezimizi arayın.</p>
+</section>

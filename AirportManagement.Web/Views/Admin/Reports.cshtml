@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "Raporlar";
+    var reports = new (string Key, string Title, string Icon, string Desc)[]
+    {
+        ("daily", "Günlük Uçuş Raporu", "bi-airplane", "Seçilen günün tüm uçuşları, doluluk ve gecikmeler"),
+        ("reservations", "Rezervasyon Raporu", "bi-journal-check", "Dönem içindeki rezervasyonlar ve tutarlar"),
+        ("revenue", "Gelir Raporu", "bi-cash-coin", "Günlük brüt gelir, iadeler ve net tutar"),
+        ("passengers", "Yolcu Raporu", "bi-people", "Yolcu başına rezervasyon, bilet ve harcama"),
+        ("baggage", "Bagaj Raporu", "bi-luggage", "Kayıp ve hasarlı bagajlar, ağırlık özeti"),
+        ("employees", "Personel Raporu", "bi-person-badge", "Personel listesi ve dönemdeki vardiya sayısı")
+    };
+    var from = DateTime.Today.AddDays(-30).ToString("yyyy-MM-dd"); var to = DateTime.Today.ToString("yyyy-MM-dd");
+}
+<div class="adm">
+  <partial name="_AdminNav" />
+  <div class="main">
+    <div class="topb"><div><h1><i class="bi bi-file-earmark-bar-graph" style="color:var(--gold)"></i> Raporlar</h1><p>DevExpress Reporting ile PDF ve Excel (xlsx) çıktısı. Rapora erişim rolünüze göre belirlenir.</p></div></div>
+    <div class="rep-grid">
+      @foreach (var r in reports)
+      {
+        <form class="pnl rep" method="get" action="/admin/reports/@r.Key">
+          <div class="ki"><i class="bi @r.Icon"></i></div><h3>@r.Title</h3><p class="muted">@r.Desc</p>
+          <div class="row2"><div><label class="lbl">Başlangıç</label><input class="inp sm" type="date" name="from" value="@(r.Key == "daily" ? to : from)" /></div>
+            <div><label class="lbl">Bitiş</label><input class="inp sm" type="date" name="to" value="@to" /></div></div>
+          <div class="td-actions"><button class="btn btn-p btn-sm" name="format" value="pdf"><i class="bi bi-file-earmark-pdf"></i>PDF</button><button class="btn btn-o btn-sm" name="format" value="xlsx"><i class="bi bi-file-earmark-excel"></i>Excel</button></div>
+        </form>
+      }
+    </div>
+  </div>
+</div>

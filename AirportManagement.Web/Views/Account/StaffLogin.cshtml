@@ -1,0 +1,40 @@
+@model LoginViewModel
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Config
+@{ ViewData["Title"] = "Yönetim Girişi"; }
+<section class="auth-page staff-auth"><div class="auth-card box">
+  <div class="auth-head">
+    <span class="mark staff"><i class="bi bi-shield-lock-fill"></i></span>
+    <span class="tag-staff">YÖNETİM PANELİ</span>
+    <h1>Personel ve yönetici girişi</h1>
+    <p class="lead">Uçuş operasyonu, check-in, bagaj, güvenlik, personel, finans ve müşteri deneyimi yönetimi.</p>
+  </div>
+  @if (ViewData["Error"] is string err) { <div class="alert"><i class="bi bi-exclamation-octagon"></i><span>@err</span></div> }
+  <form method="post" asp-action="StaffLogin" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="ReturnUrl" />
+    <label class="lbl" asp-for="Email">Kurumsal e-posta</label><input class="inp" asp-for="Email" autocomplete="username" placeholder="ad.soyad@airport.local" />
+    <span asp-validation-for="Email" class="err"></span>
+    <label class="lbl" asp-for="Password">Parola</label>
+    <div class="pw"><input class="inp" asp-for="Password" type="password" autocomplete="current-password" /><button type="button" data-eye="Password" aria-label="Parolayı göster"><i class="bi bi-eye"></i></button></div>
+    <span asp-validation-for="Password" class="err"></span>
+    <label class="chk"><input type="checkbox" name="remember" value="true" /> Bu cihazda oturumu açık tut</label>
+    <button class="btn btn-p wide" type="submit"><i class="bi bi-box-arrow-in-right"></i>Yönetim paneline gir</button>
+  </form>
+  @if (Config.GetValue("Hosting:ShowDemoAccounts", true))
+  {
+  <details class="demoacc"><summary>Demo personel hesapları · parola: Airport123!</summary>
+    <div class="chips notr">
+      @foreach (var (mail, role) in new[] { ("admin@airport.local", "Sistem Yöneticisi"), ("manager@airport.local", "Havalimanı Müdürü"), ("checkin@airport.local", "Check-in"), ("baggage@airport.local", "Bagaj"), ("security@airport.local", "Güvenlik"), ("hr@airport.local", "İnsan Kaynakları"), ("finance@airport.local", "Finans") })
+      {
+        <button type="button" onclick="document.getElementById('Email').value='@mail';document.getElementById('Password').value='Airport123!'">@role</button>
+      }
+    </div></details>
+  }
+  <ul class="staff-notes">
+    <li><i class="bi bi-bell"></i>Her giriş ve hatalı deneme kayıt altına alınır, sistem sahibine bildirilir.</li>
+    <li><i class="bi bi-lock"></i>5 hatalı denemede hesap 10 dakika kilitlenir.</li>
+    <li><i class="bi bi-pc-display"></i>Masaüstü personel uygulaması da aynı hesapla çalışır.</li>
+  </ul>
+  <a class="staff-door back" asp-action="Login"><i class="bi bi-arrow-left"></i><span>Yolcu girişine dön</span></a>
+</div></section>
